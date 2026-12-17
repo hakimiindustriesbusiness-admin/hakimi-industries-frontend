@@ -1,0 +1,87 @@
+export const hakimiDefaultPreset = {
+  id: "hakimi-default",
+  label: "Hakimi Navy & Gold",
+  colors: {
+    primary: "#011C38",
+    secondary: "#C9983C",
+    accent: "#C9983C",
+    white: "#FFFFFF",
+    pageBackground: "#F5F7FA",
+    primaryText: "#172B45",
+    secondaryText: "#64748B",
+    border: "#E2E8F0",
+    mutedSurface: "#F1F5F9",
+    success: "#15803D",
+    warning: "#D97706",
+    danger: "#DC2626",
+    information: "#2563EB",
+  },
+  admin: {
+    background: "#F5F7FA",
+    surface: "#FFFFFF",
+    foreground: "#172B45",
+    muted: "#64748B",
+    border: "#E2E8F0",
+    sidebar: "#011C38",
+    sidebarForeground: "#F8FAFC",
+    sidebarMuted: "#94A3B8",
+    sidebarActive: "#C9983C",
+    headerHeight: "4rem",
+    sidebarWidth: "16.5rem",
+    sidebarCollapsedWidth: "4.5rem",
+    sidebarLogoExpanded: "/brand/sidebar_open.png",
+    sidebarLogoCollapsed: "/brand/sidebar_close.png",
+  },
+  website: {
+    background: "#FFFFFF",
+    surface: "#FFFFFF",
+    foreground: "#172B45",
+    muted: "#64748B",
+    border: "#E2E8F0",
+  },
+  typography: {
+    fontFamily:
+      'var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+    fontSizes: {
+      xs: "0.75rem",
+      sm: "0.875rem",
+      base: "1rem",
+      lg: "1.125rem",
+      xl: "1.25rem",
+      "2xl": "1.5rem",
+      "3xl": "1.875rem",
+    },
+    fontWeights: {
+      normal: "400",
+      medium: "500",
+      semibold: "600",
+      bold: "700",
+    },
+  },
+  radii: {
+    sm: "0.375rem",
+    md: "0.5rem",
+    lg: "0.75rem",
+    xl: "1rem",
+  },
+  shadows: {
+    sm: "0 1px 2px 0 rgb(1 28 56 / 0.05)",
+    md: "0 4px 6px -1px rgb(1 28 56 / 0.08), 0 2px 4px -2px rgb(1 28 56 / 0.06)",
+    lg: "0 10px 15px -3px rgb(1 28 56 / 0.1), 0 4px 6px -4px rgb(1 28 56 / 0.08)",
+  },
+  spacing: {
+    pageX: "1.5rem",
+    pageY: "1.5rem",
+    section: "1.5rem",
+  },
+  components: {
+    buttonHeight: {
+      sm: "2.25rem",
+      md: "2.5rem",
+      lg: "2.75rem",
+    },
+    inputHeight: "2.5rem",
+  },
+} as const;
+
+export type ThemePreset = typeof hakimiDefaultPreset;
