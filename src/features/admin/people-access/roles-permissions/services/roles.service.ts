@@ -14,14 +14,17 @@ export interface CreateRolePayload {
   isAllModuleAccessible: boolean;
   permissions?: RolePermissionsList | null;
   isActive?: boolean;
+  isDefault?: boolean;
 }
 
 export interface UpdateRolePayload {
   name?: string;
+  slug?: string;
   description?: string;
   isAllModuleAccessible?: boolean;
   permissions?: RolePermissionsList | null;
   isActive?: boolean;
+  isDefault?: boolean;
 }
 
 export const rolesService = {
@@ -51,6 +54,13 @@ export const rolesService = {
     const { data } = await apiClient.patch<ApiSuccessResponse<PublicRole>>(
       apiEndpoints.roles.byId(roleId),
       payload
+    );
+    return data;
+  },
+
+  async remove(roleId: string) {
+    const { data } = await apiClient.delete<ApiSuccessResponse<PublicRole>>(
+      apiEndpoints.roles.byId(roleId)
     );
     return data;
   },

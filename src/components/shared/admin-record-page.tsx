@@ -29,7 +29,7 @@ export function AdminRecordPage({
       <header className="admin-list-page-header admin-record-page-header">
         <div className="admin-record-page-title-row min-w-0">
           <Link href={backHref} className="admin-record-back" aria-label={backAriaLabel}>
-            <HiChevronLeft className="h-6 w-6 shrink-0" aria-hidden />
+            <HiChevronLeft className="admin-record-back-icon" aria-hidden />
           </Link>
           <div className="admin-list-page-heading min-w-0">
             <h1 className="admin-list-page-title">{title}</h1>

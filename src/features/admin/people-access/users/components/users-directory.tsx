@@ -133,7 +133,7 @@ export function UsersDirectory() {
 
   return (
     <AdminResourceList
-      title="User Directory"
+      title="Users"
       description="Manage user accounts, roles, and access status."
       create={{ label: "Create user", onClick: () => router.push(adminRoutes.userNew) }}
       search={{

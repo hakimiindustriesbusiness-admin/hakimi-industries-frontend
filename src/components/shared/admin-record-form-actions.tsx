@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { HiOutlinePencilSquare } from "react-icons/hi2";
 import { AdminListPrimaryAction } from "@/components/shared/admin-list-primary-action";
+import { cn } from "@/lib/utils/cn";
 
 interface AdminRecordFormActionsProps {
   cancelHref: string;
@@ -36,8 +38,16 @@ interface AdminRecordEditLinkActionProps {
 
 export function AdminRecordEditLinkAction({ href, label = "Edit" }: AdminRecordEditLinkActionProps) {
   return (
-    <Link href={href} className="admin-btn admin-list-primary-action">
-      {label}
+    <Link
+      href={href}
+      className={cn(
+        "admin-btn admin-list-primary-action admin-record-edit-action",
+        "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-md)] px-4 text-sm font-semibold",
+        "text-[var(--btn-primary-fg)] no-underline"
+      )}
+    >
+      <HiOutlinePencilSquare className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden />
+      <span>{label}</span>
     </Link>
   );
 }

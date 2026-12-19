@@ -52,9 +52,9 @@ Theme presets: `src/config/appearance/presets/hakimi-default.ts`
 | `/admin/login`                           | Sign in                             |
 | `/admin/change-password`                 | Mandatory temporary password change |
 | `/admin/overview`                        | Dashboard overview                  |
-| `/admin/people-access/users`             | User Directory                      |
-| `/admin/people-access/my-profile`        | My Profile                          |
 | `/admin/people-access/roles-permissions` | Roles & Permissions                 |
+| `/admin/people-access/users`             | Users                               |
+| `/admin/people-access/my-profile`        | My Profile                          |
 
 ## Scripts
 

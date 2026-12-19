@@ -32,6 +32,7 @@ import {
 import { PASSWORD_SPECIAL_CHARS } from "@/lib/constants/auth.constants";
 import { toastSuccess } from "@/lib/feedback/toast";
 import { adminFormValidation } from "@/lib/constants/form.constants";
+import { getPermissionModuleLabel } from "@/config/permission-modules.config";
 import { MODULE_ACTION_KEYS, MODULE_ACTION_LABELS } from "@/features/admin/people-access/roles-permissions/types/role.types";
 import { rolesService } from "@/features/admin/people-access/roles-permissions/services/roles.service";
 import { useQuery } from "@tanstack/react-query";
@@ -226,7 +227,7 @@ export function MyProfilePanel() {
               <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--admin-border)] p-3">
                 {permissions.map((entry) => (
                   <div key={entry.module}>
-                    <p className="font-medium capitalize">{entry.module}</p>
+                    <p className="font-medium">{getPermissionModuleLabel(entry.module)}</p>
                     <div className="mt-1 flex flex-wrap gap-2">
                       {MODULE_ACTION_KEYS.filter((key) => entry[key]).map((key) => (
                         <Badge key={key} variant="default">

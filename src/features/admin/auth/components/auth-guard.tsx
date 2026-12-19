@@ -35,11 +35,19 @@ export function AuthGuard({ children, requireFullSession = true }: AuthGuardProp
     }
   }, [query.isFetched, query.isError, query.error, user, requireFullSession, requiresPasswordChange, router]);
 
-  if (query.isLoading || !isHydrated) {
+  const isBootstrapping = query.isLoading || !isHydrated;
+
+  if (isBootstrapping) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[var(--admin-background)]">
-        <Spinner className="h-8 w-8 text-[var(--brand-primary)]" />
-      </div>
+      <>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--admin-background)]">
+          <Spinner className="h-8 w-8 text-[var(--brand-primary)]" />
+        </div>
+        {/* Keep route segments mounted while session resolves (Next.js instant-nav validation). */}
+        <div className="invisible h-0 overflow-hidden" aria-hidden>
+          {children}
+        </div>
+      </>
     );
   }
 

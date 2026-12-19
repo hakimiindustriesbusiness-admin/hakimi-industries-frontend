@@ -22,7 +22,7 @@ export function AdminShell({ children, headerTitle }: AdminShellProps) {
   }, []);
 
   return (
-    <div className="admin-app-shell flex min-h-dvh bg-[var(--admin-background)]">
+    <div className="admin-app-shell flex h-dvh min-h-0 overflow-hidden bg-[var(--admin-background)]">
       <AdminSidebar
         mobileOpen={mobileNavOpen}
         onMobileOpenChange={setMobileNavOpen}
@@ -30,13 +30,13 @@ export function AdminShell({ children, headerTitle }: AdminShellProps) {
         onToggleCollapsed={handleRailToggle}
       />
 
-      <div className="admin-app-main-column flex min-w-0 flex-1 flex-col">
+      <div className="admin-app-main-column flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AdminHeader
           title={headerTitle}
           mobileNavOpen={mobileNavOpen}
           onMobileNavToggle={handleMobileNavToggle}
         />
-        <main className="admin-app-main flex-1">
+        <main className="admin-app-main min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
           {children}
         </main>
       </div>

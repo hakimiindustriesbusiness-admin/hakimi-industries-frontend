@@ -28,6 +28,8 @@ export interface PublicRole {
   isAllModuleAccessible: boolean;
   permissions: RolePermissionsList | null;
   isActive: boolean;
+  /** When true, this role is the system default and cannot be deleted. */
+  isDefault?: boolean;
   createdAt: string;
   updatedAt: string;
 }

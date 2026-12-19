@@ -1,30 +1,50 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { HiOutlineEye, HiOutlinePencilSquare } from "react-icons/hi2";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  HiOutlineEye,
+  HiOutlineMinus,
+  HiOutlinePencilSquare,
+  HiStar,
+  HiOutlineTrash,
+} from "react-icons/hi2";
 import { adminRoutes } from "@/config/admin-routes.config";
 import { AdminTableActionsCell, AdminTableActionsHeader } from "@/components/shared/admin-table-actions";
 import { AdminTableIconButton } from "@/components/shared/admin-table-icon-button";
 import { AdminTableText } from "@/components/shared/admin-table-text";
 import { rolesService } from "@/features/admin/people-access/roles-permissions/services/roles.service";
 import { AdminResourceList } from "@/components/shared/admin-list-resource";
+import { ModuleAccessProgress } from "@/features/admin/people-access/roles-permissions/components/module-access-progress";
+import {
+  isRoleFullAccess,
+  matrixAccessPercent,
+} from "@/features/admin/people-access/roles-permissions/utils/module-access.utils";
+import { AdminConfirmMessage, AdminConfirmModal } from "@/components/shared/admin-modal";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError } from "@/lib/api/api-error";
+import { toastSuccess } from "@/lib/feedback/toast";
+import type { PublicRole } from "@/features/admin/people-access/roles-permissions/types/role.types";
 
 export function RolesPermissionsPanel() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [roleToDelete, setRoleToDelete] = useState<PublicRole | null>(null);
 
   const rolesQuery = useQuery({
     queryKey: ["roles"],
     queryFn: () => rolesService.list(),
   });
 
-  const registryQuery = useQuery({
-    queryKey: ["permission-module-registry"],
-    queryFn: () => rolesService.fetchPermissionModuleRegistry(),
-    retry: false,
+  const deleteMutation = useMutation({
+    mutationFn: (roleId: string) => rolesService.remove(roleId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["roles"] });
+      setRoleToDelete(null);
+      toastSuccess("Role deleted.");
+    },
   });
 
   const listError =
@@ -36,29 +56,11 @@ export function RolesPermissionsPanel() {
 
   const roles = rolesQuery.data?.data ?? [];
 
-  const registryNotice = (
-    <>
-      {!registryQuery.isError && registryQuery.isSuccess && (
-        <p className="admin-list-inline-notice admin-list-inline-notice--success">
-          Permission module registry loaded from backend.
-        </p>
-      )}
-
-      {registryQuery.isError && (
-        <p className="admin-list-inline-notice admin-list-inline-notice--warning">
-          Module registry endpoint is not available yet. Known modules are derived from existing role
-          data until `{"/api/v1/permissions/modules"}` is implemented.
-        </p>
-      )}
-    </>
-  );
-
   return (
     <AdminResourceList
       title="Roles & Permissions"
       description="Define responsibilities and module-level access."
       create={{ label: "Create role", onClick: () => router.push(adminRoutes.roleNew) }}
-      notices={registryNotice}
       isLoading={rolesQuery.isLoading}
       errorMessage={listError}
       isEmpty={roles.length === 0}
@@ -68,20 +70,50 @@ export function RolesPermissionsPanel() {
         showCreateAction: false,
       }}
       skeletonRows={2}
+      dialogs={
+        <AdminConfirmModal
+          open={!!roleToDelete}
+          onOpenChange={(open) => !open && setRoleToDelete(null)}
+          title="Delete role?"
+          headerIcon={<HiOutlineTrash className="h-[1.125rem] w-[1.125rem]" aria-hidden />}
+          onCancel={() => setRoleToDelete(null)}
+          onConfirm={() => {
+            if (!roleToDelete || roleToDelete.isDefault === true) return;
+            deleteMutation.mutate(roleToDelete._id);
+          }}
+          confirmLabel="Delete"
+          confirmVariant="danger"
+          isLoading={deleteMutation.isPending}
+        >
+          {roleToDelete ? (
+            <AdminConfirmMessage
+              lead={
+                <>
+                  <span className="admin-modal-confirm-message-action">{roleToDelete.name}</span>{" "}
+                  will be permanently removed. Users assigned this role may lose access. This
+                  can&apos;t be undone.
+                </>
+              }
+            />
+          ) : null}
+        </AdminConfirmModal>
+      }
     >
       <Table variant="admin">
         <colgroup>
+          <col style={{ width: "20%" }} />
+          <col style={{ width: "18%" }} />
           <col style={{ width: "24%" }} />
-          <col style={{ width: "22%" }} />
-          <col style={{ width: "28%" }} />
-          <col style={{ width: "14%" }} />
-          <col className="admin-table-col-actions" style={{ width: "8.75rem" }} />
+          <col style={{ width: "6.5rem" }} />
+          <col style={{ width: "10%" }} />
+          <col className="admin-table-col-actions" style={{ width: "10.5rem" }} />
         </colgroup>
         <TableHead>
           <TableRow>
             <TableHeader>Name</TableHeader>
             <TableHeader>Slug</TableHeader>
             <TableHeader>Access</TableHeader>
+            <TableHeader className="text-center">Default</TableHeader>
             <TableHeader>Status</TableHeader>
             <AdminTableActionsHeader />
           </TableRow>
@@ -96,13 +128,31 @@ export function RolesPermissionsPanel() {
                 <AdminTableText>{role.slug}</AdminTableText>
               </TableCell>
               <TableCell>
-                {role.isAllModuleAccessible ? (
-                  <Badge variant="gold">All modules</Badge>
-                ) : (
-                  <span className="text-sm text-[var(--admin-muted)]">
-                    {role.permissions?.length ?? 0} modules
-                  </span>
-                )}
+                <ModuleAccessProgress
+                  percent={matrixAccessPercent(role.permissions, undefined, role.isAllModuleAccessible)}
+                  fullAccess={isRoleFullAccess(role.permissions, role.isAllModuleAccessible)}
+                  variant="compact"
+                />
+              </TableCell>
+              <TableCell className="text-center">
+                <span
+                  className="inline-flex items-center justify-center"
+                  role="img"
+                  aria-label={role.isDefault === true ? "Default role" : "Not default role"}
+                  title={role.isDefault === true ? "Default role" : "Not default role"}
+                >
+                  {role.isDefault === true ? (
+                    <HiStar
+                      className="h-[1.125rem] w-[1.125rem] text-[var(--brand-secondary)]"
+                      aria-hidden
+                    />
+                  ) : (
+                    <HiOutlineMinus
+                      className="h-[1.125rem] w-[1.125rem] text-[var(--admin-muted)]"
+                      aria-hidden
+                    />
+                  )}
+                </span>
               </TableCell>
               <TableCell>
                 <Badge variant={role.isActive ? "success" : "danger"}>
@@ -121,6 +171,20 @@ export function RolesPermissionsPanel() {
                   onClick={() => router.push(adminRoutes.roleEdit(role._id))}
                 >
                   <HiOutlinePencilSquare className="h-[1.125rem] w-[1.125rem]" aria-hidden />
+                </AdminTableIconButton>
+                <AdminTableIconButton
+                  label={
+                    role.isDefault === true
+                      ? "Default role cannot be deleted"
+                      : "Delete role"
+                  }
+                  tone="danger"
+                  disabled={role.isDefault === true}
+                  onClick={() => {
+                    if (role.isDefault !== true) setRoleToDelete(role);
+                  }}
+                >
+                  <HiOutlineTrash className="h-[1.125rem] w-[1.125rem]" aria-hidden />
                 </AdminTableIconButton>
               </AdminTableActionsCell>
             </TableRow>

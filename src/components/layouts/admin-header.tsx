@@ -34,7 +34,7 @@ export function AdminHeader({ title, mobileNavOpen, onMobileNavToggle }: AdminHe
   const displayName = user ? getUserDisplayName(user.firstName, user.lastName) : "Account";
 
   return (
-    <header className="admin-top-bar sticky top-0 z-30 flex h-[var(--admin-header-height)] items-center justify-between gap-3 px-4 sm:px-5 lg:px-[5%]">
+    <header className="admin-top-bar z-30 flex h-[var(--admin-header-height)] shrink-0 items-center justify-between gap-3 px-4 sm:px-5 lg:px-[5%]">
       <div className="admin-header-leading flex min-w-0 flex-1 items-center gap-3 lg:hidden">
         <AdminNavMenuTrigger
           open={Boolean(mobileNavOpen)}

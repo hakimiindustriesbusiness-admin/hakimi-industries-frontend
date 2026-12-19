@@ -25,8 +25,14 @@ export const adminNavigation: AdminNavItem[] = [
     icon: HiOutlineUserGroup,
     children: [
       {
+        id: "roles-permissions",
+        label: "Roles & Permissions",
+        href: adminRoutes.rolesPermissions,
+        icon: HiOutlineShieldCheck,
+      },
+      {
         id: "users",
-        label: "User Directory",
+        label: "Users",
         href: adminRoutes.users,
         icon: HiOutlineUserGroup,
       },
@@ -35,12 +41,6 @@ export const adminNavigation: AdminNavItem[] = [
         label: "My Profile",
         href: adminRoutes.myProfile,
         icon: HiOutlineUser,
-      },
-      {
-        id: "roles-permissions",
-        label: "Roles & Permissions",
-        href: adminRoutes.rolesPermissions,
-        icon: HiOutlineShieldCheck,
       },
     ],
   },

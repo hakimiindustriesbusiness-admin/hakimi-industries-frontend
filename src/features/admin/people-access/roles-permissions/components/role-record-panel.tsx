@@ -18,9 +18,15 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { rolesService } from "@/features/admin/people-access/roles-permissions/services/roles.service";
+import { mergePermissionModuleIds } from "@/config/permission-modules.config";
 import { collectKnownModulesFromRoles } from "@/features/admin/people-access/roles-permissions/utils/collect-modules";
 import { RoleForm } from "@/features/admin/people-access/roles-permissions/components/role-form";
+import { ModuleAccessProgress } from "@/features/admin/people-access/roles-permissions/components/module-access-progress";
 import { PermissionsPreview } from "@/features/admin/people-access/roles-permissions/components/permissions-preview";
+import {
+  isRoleFullAccess,
+  matrixAccessPercent,
+} from "@/features/admin/people-access/roles-permissions/utils/module-access.utils";
 import type { ModulePermissionEntry } from "@/features/admin/people-access/roles-permissions/types/role.types";
 import type { AdminRecordMode } from "@/types/admin-record.types";
 import { ApiError } from "@/lib/api/api-error";
@@ -65,9 +71,8 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
 
   const knownModules = useMemo(() => {
     const registryModules = registryQuery.data?.data?.map((m) => m.module) ?? [];
-    if (registryModules.length > 0) return registryModules;
     const roles = rolesListQuery.data?.data ?? [];
-    return collectKnownModulesFromRoles(roles);
+    return mergePermissionModuleIds(registryModules, collectKnownModulesFromRoles(roles));
   }, [registryQuery.data, rolesListQuery.data]);
 
   const role = roleQuery.data?.data;
@@ -83,14 +88,17 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
           isAllModuleAccessible: values.isAllModuleAccessible,
           permissions: permissionsPayload,
           isActive: values.isActive,
+          isDefault: values.isDefault,
         });
       }
       return rolesService.update(role!._id, {
         name: values.name,
+        slug: values.slug,
         description: values.description,
         isAllModuleAccessible: values.isAllModuleAccessible,
         permissions: permissionsPayload,
         isActive: values.isActive,
+        isDefault: values.isDefault,
       });
     },
     onSuccess: (response) => {
@@ -128,19 +136,27 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
       {!isCreate && loadError && <ErrorState message={loadError} />}
 
       {isView && role && (
-        <AdminRecordPanel className="space-y-6">
+        <AdminRecordPanel className="admin-role-view">
           <AdminRecordFieldGrid className="admin-record-field-grid--view">
             <AdminRecordField label="Name" value={role.name} />
             <AdminRecordField label="Slug" value={role.slug} />
-            <AdminRecordField label="Description" value={role.description} className="admin-record-form-span-2" />
             <AdminRecordField
-              label="Access"
+              label="Description"
+              value={role.description?.trim() ? role.description : "—"}
+              className="admin-record-form-span-2"
+            />
+            <AdminRecordField
+              label="Module access"
+              className="admin-record-form-span-2"
               value={
-                role.isAllModuleAccessible ? (
-                  <Badge variant="gold">All modules</Badge>
-                ) : (
-                  `${role.permissions?.length ?? 0} modules`
-                )
+                <ModuleAccessProgress
+                  percent={matrixAccessPercent(
+                    role.permissions,
+                    undefined,
+                    role.isAllModuleAccessible
+                  )}
+                  fullAccess={isRoleFullAccess(role.permissions, role.isAllModuleAccessible)}
+                />
               }
             />
             <AdminRecordField
@@ -151,11 +167,20 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
                 </Badge>
               }
             />
+            <AdminRecordField
+              label="Default role"
+              value={
+                <Badge variant={role.isDefault === true ? "gold" : "default"}>
+                  {role.isDefault === true ? "Yes" : "No"}
+                </Badge>
+              }
+            />
           </AdminRecordFieldGrid>
-          {!role.isAllModuleAccessible && (role.permissions?.length ?? 0) > 0 && (
-            <div className="admin-record-permissions-block">
-              <p className="admin-record-field-label">Permissions</p>
-              <PermissionsPreview permissions={role.permissions as ModulePermissionEntry[]} />
+
+          {!role.isAllModuleAccessible && (
+            <div className="admin-role-view-permissions">
+              <h3 className="admin-role-view-permissions-title">Permissions by module</h3>
+              <PermissionsPreview permissions={(role.permissions ?? []) as ModulePermissionEntry[]} />
             </div>
           )}
         </AdminRecordPanel>

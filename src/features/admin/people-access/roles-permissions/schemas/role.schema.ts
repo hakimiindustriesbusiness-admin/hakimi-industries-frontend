@@ -22,42 +22,50 @@ const modulePermissionEntrySchema = z.object({
   update: z.boolean(),
 });
 
-export const createRoleFormSchema = z
-  .object({
-    name: z.string().trim().min(1, "Name is required.").max(100),
-    slug: slugSchema,
-    description: z.string().trim().max(500).optional(),
-    isAllModuleAccessible: z.boolean(),
-    isActive: z.boolean(),
-    permissions: z.array(modulePermissionEntrySchema),
-  })
-  .superRefine((data, ctx) => {
-    if (data.isAllModuleAccessible) return;
-    if (!data.permissions.length) {
+const roleFormBaseSchema = z.object({
+  name: z.string().trim().min(1, "Name is required.").max(100),
+  slug: slugSchema,
+  description: z.string().trim().max(500).optional(),
+  isAllModuleAccessible: z.boolean(),
+  isActive: z.boolean(),
+  isDefault: z.boolean(),
+  permissions: z.array(modulePermissionEntrySchema),
+});
+
+function refineRolePermissions(
+  data: z.infer<typeof roleFormBaseSchema>,
+  ctx: z.RefinementCtx
+) {
+  if (data.isAllModuleAccessible) return;
+  if (!data.permissions.length) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Add at least one module permission or enable all modules.",
+      path: ["permissions"],
+    });
+  }
+  for (const [index, entry] of data.permissions.entries()) {
+    const hasAny = MODULE_ACTION_KEYS.some((key) => entry[key]);
+    if (!hasAny) {
       ctx.addIssue({
         code: "custom",
-        message: "Add at least one module permission or enable all modules.",
-        path: ["permissions"],
+        message: `Module "${entry.module}" needs at least one action.`,
+        path: ["permissions", index],
       });
     }
-    for (const [index, entry] of data.permissions.entries()) {
-      const hasAny = MODULE_ACTION_KEYS.some((key) => entry[key]);
-      if (!hasAny) {
-        ctx.addIssue({
-          code: "custom",
-          message: `Module "${entry.module}" needs at least one action.`,
-          path: ["permissions", index],
-        });
-      }
-    }
-  });
+  }
+}
+
+export const createRoleFormSchema = roleFormBaseSchema.superRefine(refineRolePermissions);
 
 export type CreateRoleFormValues = z.infer<typeof createRoleFormSchema>;
 
-export const updateRoleFormSchema = createRoleFormSchema.omit({ slug: true }).partial({
+export const updateRoleFormSchema = roleFormBaseSchema.partial({
   name: true,
+  slug: true,
   isAllModuleAccessible: true,
   isActive: true,
+  isDefault: true,
   permissions: true,
 });
 

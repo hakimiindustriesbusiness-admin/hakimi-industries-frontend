@@ -420,6 +420,10 @@
     var(--admin-background);
 }
 
+[data-theme-scope="admin"] .admin-app-main-column {
+  min-height: 0;
+}
+
 [data-theme-scope="admin"] .admin-sidebar {
   background: linear-gradient(180deg, #101828 0%, var(--admin-sidebar) 100%);
   border-right: 1px solid rgb(255 255 255 / 0.08);
@@ -1374,6 +1378,75 @@
   gap: 0.75rem 1rem;
 }
 
+[data-theme-scope="admin"] .admin-record-edit-action {
+  min-width: 7.5rem;
+  white-space: nowrap;
+}
+
+[data-theme-scope="admin"] .admin-record-edit-action:focus-visible {
+  outline: 2px solid rgb(201 152 60 / 0.55);
+  outline-offset: 2px;
+}
+
+[data-theme-scope="admin"] .admin-role-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+[data-theme-scope="admin"] .admin-role-view .admin-module-access-progress {
+  max-width: 20rem;
+}
+
+[data-theme-scope="admin"] .admin-role-view-permissions {
+  border-top: 1px solid var(--admin-border);
+  padding-top: 1.15rem;
+}
+
+[data-theme-scope="admin"] .admin-role-view-permissions-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--admin-foreground);
+}
+
+[data-theme-scope="admin"] .admin-role-view-permissions-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--admin-muted);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix--embedded {
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix--embedded .admin-permissions-matrix-header {
+  display: none;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-readonly-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgb(201 152 60 / 0.16);
+  color: var(--brand-secondary);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-readonly-check svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-off--na {
+  opacity: 0.35;
+}
+
 [data-theme-scope="admin"] .admin-record-page-title-row {
   display: flex;
   flex: 1 1 auto;
@@ -1384,23 +1457,46 @@
 
 [data-theme-scope="admin"] .admin-record-back {
   display: inline-flex;
-  width: auto;
-  height: auto;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  margin: -0.15rem 0;
-  padding: 0.15rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-md);
+  background: var(--admin-surface);
+  box-shadow: var(--shadow-sm);
   color: var(--brand-primary);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+[data-theme-scope="admin"] .admin-record-back-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--brand-secondary);
+  transition: color 0.15s ease, transform 0.15s ease;
 }
 
 [data-theme-scope="admin"] .admin-record-back:hover {
-  color: var(--admin-foreground);
+  border-color: rgb(201 152 60 / 0.45);
+  background: var(--admin-muted-surface);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme-scope="admin"] .admin-record-back:hover .admin-record-back-icon {
+  color: var(--brand-primary);
+  transform: translateX(-1px);
+}
+
+[data-theme-scope="admin"] .admin-record-back:focus-visible {
+  outline: 2px solid rgb(201 152 60 / 0.55);
+  outline-offset: 2px;
 }
 
 [data-theme-scope="admin"] .admin-record-page-title-row .admin-list-page-title {
@@ -1495,6 +1591,246 @@
 [data-theme-scope="admin"] .admin-record-permissions-block {
   border-top: 1px solid rgb(1 28 56 / 0.08);
   padding-top: 1.15rem;
+}
+
+[data-theme-scope="admin"] .admin-role-form-toggles {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  [data-theme-scope="admin"] .admin-role-form-toggles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  [data-theme-scope="admin"] .admin-role-form-toggles {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-theme-scope="admin"] .admin-role-form-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-md);
+  background: var(--admin-surface);
+  cursor: pointer;
+}
+
+[data-theme-scope="admin"] .admin-role-form-toggle-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--admin-foreground);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix {
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-md);
+  background: var(--admin-surface);
+  overflow: hidden;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-muted-surface);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-progress {
+  min-width: min(100%, 14rem);
+  max-width: 16rem;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--admin-foreground);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-description {
+  margin: 0.25rem 0 0;
+  max-width: 36rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--admin-muted);
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--admin-muted);
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress-percent {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--brand-primary);
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress-track {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(1 28 56 / 0.08);
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+  transition: width 0.2s ease;
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress--full .admin-module-access-progress-fill {
+  background: linear-gradient(90deg, #9a7209, var(--brand-secondary));
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress--full .admin-module-access-progress-percent {
+  color: #9a7209;
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress--partial .admin-module-access-progress-fill {
+  background: linear-gradient(90deg, var(--brand-primary), rgb(1 28 56 / 0.55));
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-check-col .admin-permissions-matrix-check-cell input:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress--compact .admin-module-access-progress-text {
+  font-size: 0.6875rem;
+}
+
+[data-theme-scope="admin"] .admin-module-access-progress--compact .admin-module-access-progress-track {
+  height: 0.3125rem;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-table {
+  border: 0;
+  border-radius: 0;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-table .admin-table-scroll {
+  border-radius: 0;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-check-col {
+  text-align: center;
+  vertical-align: middle;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-table .admin-permissions-matrix-check-col {
+  padding-inline: 0.4rem;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-check-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-col-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-width: 3.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-col-icon {
+  color: var(--brand-secondary);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-section-row .admin-table-td {
+  padding-block: 0.55rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+  background: var(--admin-muted-surface);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-module {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-module-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--admin-foreground);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-module-group {
+  font-size: 0.75rem;
+  color: var(--admin-muted);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-row--active .admin-table-td {
+  background: rgb(212 167 42 / 0.06);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-row--active:hover .admin-table-td {
+  background: rgb(212 167 42 / 0.1);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-error {
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--admin-danger);
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix--readonly .admin-permissions-matrix-table .admin-table-td,
+[data-theme-scope="admin"] .admin-permissions-matrix--readonly .admin-permissions-matrix-table .admin-table-th {
+  padding-block: 0.65rem;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-badge {
+  min-width: 2rem;
+  justify-content: center;
+}
+
+[data-theme-scope="admin"] .admin-permissions-matrix-off {
+  color: rgb(1 28 56 / 0.22);
+  font-size: 0.875rem;
 }
 
 [data-theme-scope="admin"] .admin-input-readonly:disabled {
@@ -2083,6 +2419,18 @@
 [data-theme-scope="admin"] .admin-table-icon-btn--danger:hover {
   border-color: rgb(220 38 38 / 0.35);
   background: rgb(220 38 38 / 0.06);
+}
+
+[data-theme-scope="admin"] .admin-table-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+[data-theme-scope="admin"] .admin-table-icon-btn:disabled:hover {
+  border-color: var(--admin-border);
+  background: var(--admin-surface);
+  box-shadow: none;
 }
 
 [data-theme-scope="admin"] .admin-table-icon-btn--success {

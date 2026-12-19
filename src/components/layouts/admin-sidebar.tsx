@@ -24,7 +24,7 @@ export function AdminSidebar({
 
   return (
     <>
-      <div className="admin-sidebar-desktop-host hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:shrink-0">
+      <div className="admin-sidebar-desktop-host hidden lg:block lg:h-full lg:shrink-0 lg:self-stretch">
         <aside
           className={cn(
             "admin-sidebar relative h-full overflow-hidden",
