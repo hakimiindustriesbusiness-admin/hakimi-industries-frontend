@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UserRecordRoute } from "@/features/admin/people-access/users/components/user-record-route";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "User",
 };
 
-interface UserRecordPageProps {
-  params: Promise<{ userId: string }>;
-}
-
-export default async function UserRecordPage({ params }: UserRecordPageProps) {
-  const { userId } = await params;
-
+export default function UserRecordPage() {
   return (
-    <Suspense fallback={null}>
-      <UserRecordRoute userId={userId} />
+    <Suspense fallback={<Skeleton className="admin-record-skeleton" />}>
+      <UserRecordRoute />
     </Suspense>
   );
 }

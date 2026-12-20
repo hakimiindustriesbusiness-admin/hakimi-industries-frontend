@@ -2,21 +2,37 @@ import { apiClient } from "@/lib/api/api-client";
 import { apiEndpoints } from "@/lib/api/api-endpoints";
 import { MEDIA_MODULES, type MediaModule } from "@/lib/constants/media.constants";
 import { fileForMediaUpload } from "@/lib/utils/media-file";
+import { resolveMediaDisplayUrl } from "@/lib/utils/media-url";
 import type { ApiSuccessResponse } from "@/types/api.types";
 import type { MediaDeleteParams, MediaUploadParams, StoredMediaObject } from "@/types/media.types";
+
+function readStringField(record: Record<string, unknown>, ...keys: string[]): string | undefined {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === "string" && value.length > 0) {
+      return value;
+    }
+  }
+  return undefined;
+}
 
 function normalizeUploadData(data: unknown): StoredMediaObject {
   if (typeof data === "string") {
     return { key: data, url: data };
   }
-  if (data && typeof data === "object" && "key" in data && typeof data.key === "string") {
-    const record = data as StoredMediaObject;
-    return {
-      key: record.key,
-      url: typeof record.url === "string" ? record.url : record.key,
-    };
+  if (!data || typeof data !== "object") {
+    throw new Error("Unexpected media upload response.");
   }
-  throw new Error("Unexpected media upload response.");
+
+  const record = data as Record<string, unknown>;
+  const key = readStringField(record, "key", "objectKey");
+  if (!key) {
+    throw new Error("Unexpected media upload response.");
+  }
+
+  const rawUrl = readStringField(record, "url", "objectURL", "objectUrl");
+  const url = resolveMediaDisplayUrl({ key, url: rawUrl });
+  return { key, url };
 }
 
 export const mediaService = {
@@ -29,7 +45,10 @@ export const mediaService = {
     const { data } = await apiClient.post<ApiSuccessResponse<StoredMediaObject | string>>(
       apiEndpoints.media.upload,
       form,
-      { headers: { "Content-Type": "multipart/form-data" } }
+      {
+        // Let the browser set multipart boundary (default client uses application/json).
+        headers: { "Content-Type": undefined },
+      }
     );
 
     return {

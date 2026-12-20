@@ -1,4 +1,4 @@
-import type { PublicUser } from "@/features/admin/auth/types/auth.types";
+import type { PublicUser, UserProfileImage } from "@/features/admin/auth/types/auth.types";
 
 export type { PublicUser };
 
@@ -15,12 +15,14 @@ export interface CreateUserPayload {
   email: string;
   phoneNumber: string;
   roleId: string;
-  profileImageKey?: string;
+  profileImage: UserProfileImage;
 }
 
 export interface UpdateUserPayload {
   firstName?: string;
   lastName?: string;
+  email?: string;
+  roleId?: string;
   phoneNumber?: string;
-  profileImageKey?: string | null;
+  profileImage?: UserProfileImage | null;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { HiOutlineShieldExclamation } from "react-icons/hi2";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,18 +24,21 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdminConfirmMessage, AdminConfirmModal } from "@/components/shared/admin-modal";
 import { AdminMediaImageUpload } from "@/components/shared/admin-media-image-upload";
+import { AdminProfilePhoto } from "@/components/shared/admin-profile-photo";
 import { AdminPhoneFormField } from "@/components/shared/admin-phone-field";
 import { DEFAULT_PHONE_COUNTRY_CODE } from "@/lib/constants/phone-country-codes.constants";
 import { formatPhoneDisplay, parseStoredPhone } from "@/lib/utils/phone";
 import {
-  applyEmailSubmitValidation,
+  adminEditUserFormSchema,
   createUserFormSchema,
   phoneNumberPayloadFromForm,
-  updateUserFormSchema,
+  type AdminEditUserFormValues,
   type CreateUserFormValues,
-  type UpdateUserFormValues,
 } from "@/features/admin/people-access/users/schemas/user.schema";
+import type { UpdateUserPayload } from "@/features/admin/people-access/users/types/user.types";
+import { profileImageFieldError } from "@/features/admin/people-access/users/utils/form-errors";
 import { usersService } from "@/features/admin/people-access/users/services/users.service";
 import { MEDIA_MODULES } from "@/lib/constants/media.constants";
 import { rolesService } from "@/features/admin/people-access/roles-permissions/services/roles.service";
@@ -42,11 +46,23 @@ import type { AdminRecordMode } from "@/types/admin-record.types";
 import { ApiError } from "@/lib/api/api-error";
 import { toastSuccess } from "@/lib/feedback/toast";
 import { adminFormValidation } from "@/lib/constants/form.constants";
+import { useAuthStore } from "@/stores/auth-store";
+import { useLogout } from "@/features/admin/auth/hooks/use-logout";
 
 function userRecordTitle(mode: AdminRecordMode): string {
   if (mode === "create") return "Create user";
   if (mode === "edit") return "Edit user";
   return "View user";
+}
+
+function userAccessFieldsChanged(
+  values: AdminEditUserFormValues,
+  baseline: { email: string; roleId: string }
+): boolean {
+  return (
+    values.email.trim().toLowerCase() !== baseline.email.trim().toLowerCase() ||
+    values.roleId !== baseline.roleId
+  );
 }
 
 interface UserRecordPanelProps {
@@ -57,8 +73,12 @@ interface UserRecordPanelProps {
 export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
+  const currentUser = useAuthStore((s) => s.user);
+  const logout = useLogout();
   const isCreate = mode === "create";
   const isView = mode === "view";
+  const [confirmAccessChangeOpen, setConfirmAccessChangeOpen] = useState(false);
+  const [pendingEditValues, setPendingEditValues] = useState<AdminEditUserFormValues | null>(null);
 
   const userQuery = useQuery({
     queryKey: ["users", userId],
@@ -72,11 +92,16 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
     enabled: !isView,
   });
 
-  const roleOptions = useMemo(
-    () => rolesQuery.data?.data?.map((r) => ({ value: r._id, label: r.name })) ?? [],
-    [rolesQuery.data]
-  );
   const user = userQuery.data?.data;
+
+  const roleOptionsFromApi =
+    rolesQuery.data?.data?.map((r) => ({ value: r._id, label: r.name })) ?? [];
+  const roleOptions =
+    user?.roleId &&
+    user.role?.name &&
+    !roleOptionsFromApi.some((option) => option.value === user.roleId)
+      ? [{ value: user.roleId, label: user.role.name }, ...roleOptionsFromApi]
+      : roleOptionsFromApi;
   const serverProfileKey = user?.profileImage?.key ?? null;
   const [hiddenServerProfileKeys, setHiddenServerProfileKeys] = useState<ReadonlySet<string>>(
     () => new Set()
@@ -96,12 +121,14 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
     },
   });
 
-  const editForm = useForm<UpdateUserFormValues>({
+  const editForm = useForm<AdminEditUserFormValues>({
     ...adminFormValidation,
-    resolver: zodResolver(updateUserFormSchema),
+    resolver: zodResolver(adminEditUserFormSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
+      email: "",
+      roleId: "",
       phoneCountryCode: DEFAULT_PHONE_COUNTRY_CODE,
       phoneNumber: "",
       profileImage: null,
@@ -114,9 +141,11 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
       editForm.reset({
         firstName: user.firstName,
         lastName: user.lastName,
+        email: user.email,
+        roleId: user.roleId,
         phoneCountryCode: phone.countryCode,
         phoneNumber: phone.nationalNumber,
-        profileImage: null,
+        profileImage: user.profileImage ?? null,
       });
     }
   }, [mode, user, editForm]);
@@ -142,15 +171,9 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
     });
   };
 
-  useEffect(() => {
-    if (mode === "create" && roleOptions.length > 0) {
-      createForm.setValue("roleId", roleOptions[0]?.value ?? "", { shouldValidate: true });
-    }
-  }, [mode, roleOptions, createForm]);
-
   const createMutation = useMutation({
     mutationFn: (values: CreateUserFormValues) => {
-      if (!values.profileImage?.key) {
+      if (!values.profileImage) {
         throw new Error("Profile photo is required.");
       }
       return usersService.create({
@@ -159,7 +182,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
         email: values.email,
         roleId: values.roleId,
         phoneNumber: phoneNumberPayloadFromForm(values),
-        profileImageKey: values.profileImage.key,
+        profileImage: values.profileImage,
       });
     },
     onSuccess: (response) => {
@@ -169,28 +192,74 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
     },
   });
 
+  const buildEditUpdateBody = (values: AdminEditUserFormValues): UpdateUserPayload => {
+    const payload: UpdateUserPayload = {
+      firstName: values.firstName,
+      lastName: values.lastName,
+      phoneNumber: phoneNumberPayloadFromForm(values),
+    };
+    if (editForm.getFieldState("email").isDirty) {
+      payload.email = values.email.trim();
+    }
+    if (editForm.getFieldState("roleId").isDirty) {
+      payload.roleId = values.roleId;
+    }
+    const profileDirty = editForm.getFieldState("profileImage").isDirty;
+    if (profileDirty && values.profileImage?.key != null) {
+      payload.profileImage = values.profileImage;
+    } else if (editProfileClearedOnServer) {
+      payload.profileImage = null;
+    }
+    return payload;
+  };
+
   const updateMutation = useMutation({
-    mutationFn: (values: UpdateUserFormValues) => {
-      const payload = {
-        firstName: values.firstName,
-        lastName: values.lastName,
-        phoneNumber: phoneNumberPayloadFromForm(values),
-      };
-      const body =
-        values.profileImage?.key != null
-          ? { ...payload, profileImageKey: values.profileImage.key }
-          : editProfileClearedOnServer
-            ? { ...payload, profileImageKey: null }
-            : payload;
-      return usersService.update(user!._id, body);
-    },
-    onSuccess: () => {
+    mutationFn: ({ values }: { values: AdminEditUserFormValues; revokeSessions: boolean }) =>
+      usersService.update(user!._id, buildEditUpdateBody(values)),
+    onSuccess: (_response, variables) => {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
       void queryClient.invalidateQueries({ queryKey: ["users", userId] });
+      setConfirmAccessChangeOpen(false);
+      setPendingEditValues(null);
+
+      if (variables.revokeSessions) {
+        const editedSelf = Boolean(currentUser?._id && userId && currentUser._id === userId);
+        if (editedSelf) {
+          toastSuccess("Your email or role was updated. You will be signed out now.");
+          logout.mutate({ redirectTo: "/admin/login" });
+          return;
+        }
+        toastSuccess("User updated. They have been signed out of all active sessions.");
+        goTo(adminRoutes.userView(user!._id));
+        return;
+      }
+
       toastSuccess("User updated.");
       goTo(adminRoutes.userView(user!._id));
     },
   });
+
+  const confirmAccessChange = () => {
+    if (!pendingEditValues) {
+      return;
+    }
+    updateMutation.mutate({ values: pendingEditValues, revokeSessions: true });
+  };
+
+  const handleEditSubmit = useCallback(
+    (values: AdminEditUserFormValues) => {
+      if (!user) {
+        return;
+      }
+      if (userAccessFieldsChanged(values, { email: user.email, roleId: user.roleId })) {
+        setPendingEditValues(values);
+        setConfirmAccessChangeOpen(true);
+        return;
+      }
+      updateMutation.mutate({ values, revokeSessions: false });
+    },
+    [updateMutation, user]
+  );
 
   const loadError =
     userQuery.error instanceof ApiError
@@ -223,6 +292,10 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
 
       {isView && user && (
         <AdminRecordPanel>
+          <section className="admin-record-profile-section" aria-label="Profile photo">
+            <h2 className="admin-record-profile-section-title">Profile photo</h2>
+            <AdminProfilePhoto profileImage={user.profileImage} emptyLabel="No photo on file" />
+          </section>
           <AdminRecordFieldGrid className="admin-record-field-grid--view">
             <AdminRecordField label="First name" value={user.firstName} />
             <AdminRecordField label="Last name" value={user.lastName} />
@@ -230,22 +303,6 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
             <AdminRecordField
               label="Phone number"
               value={formatPhoneDisplay(user.phoneNumber)}
-            />
-            <AdminRecordField
-              label="Photo"
-              className="admin-record-form-span-2"
-              value={
-                user.profileImage?.url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={user.profileImage.url}
-                    alt=""
-                    className="admin-record-avatar-preview"
-                  />
-                ) : (
-                  "—"
-                )
-              }
             />
             <AdminRecordField label="Role" value={user.role?.name} />
             <AdminRecordField
@@ -270,17 +327,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
             id="create-user-form"
             className="admin-record-form"
             noValidate
-            onSubmit={createForm.handleSubmit(
-              (values) => {
-                if (!applyEmailSubmitValidation(values.email, createForm.setError)) {
-                  return;
-                }
-                createMutation.mutate(values);
-              },
-              () => {
-                applyEmailSubmitValidation(createForm.getValues("email"), createForm.setError);
-              }
-            )}
+            onSubmit={createForm.handleSubmit((values) => createMutation.mutate(values))}
           >
             <AdminRecordFormGrid>
               <FormField label="First name" error={createForm.formState.errors.firstName?.message} required>
@@ -316,7 +363,10 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
                 required
               />
               <FormField label="Role" error={createForm.formState.errors.roleId?.message} required>
-                <Select {...createForm.register("roleId")}>
+                <Select
+                  {...createForm.register("roleId")}
+                  hasError={!!createForm.formState.errors.roleId}
+                >
                   <option value="">Select role</option>
                   {roleOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -328,17 +378,15 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
               <FormField
                 className="admin-record-form-span-full"
                 label="Profile photo"
-                error={
-                  typeof createForm.formState.errors.profileImage?.message === "string"
-                    ? createForm.formState.errors.profileImage.message
-                    : undefined
-                }
+                error={profileImageFieldError(createForm.formState.errors)}
                 required
               >
                 <AdminMediaImageUpload
                   key="create-user-photo"
                   module={MEDIA_MODULES.users}
                   value={createProfileImage}
+                  previewSize="large"
+                  hasError={!!createForm.formState.errors.profileImage}
                   onChange={(media) => {
                     createForm.setValue("profileImage", media, {
                       shouldValidate: true,
@@ -366,7 +414,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
             id="edit-user-form"
             className="admin-record-form"
             noValidate
-            onSubmit={editForm.handleSubmit((values) => updateMutation.mutate(values))}
+            onSubmit={editForm.handleSubmit(handleEditSubmit)}
           >
             <AdminRecordFormGrid>
               <FormField label="First name" error={editForm.formState.errors.firstName?.message} required>
@@ -391,25 +439,40 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
                 nationalNumberName="phoneNumber"
                 required
               />
-              <FormField label="Email">
-                <Input value={user.email} readOnly disabled className="admin-input-readonly" />
+              <FormField label="Email" error={editForm.formState.errors.email?.message} required>
+                <Input
+                  type="text"
+                  inputMode="email"
+                  autoComplete="email"
+                  {...editForm.register("email")}
+                  maxLength={254}
+                  hasError={!!editForm.formState.errors.email}
+                />
               </FormField>
-              <FormField label="Role">
-                <Input value={user.role?.name ?? "—"} readOnly disabled className="admin-input-readonly" />
+              <FormField label="Role" error={editForm.formState.errors.roleId?.message} required>
+                <Select
+                  {...editForm.register("roleId")}
+                  hasError={!!editForm.formState.errors.roleId}
+                >
+                  <option value="">Select role</option>
+                  {roleOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </Select>
               </FormField>
               <FormField
                 className="admin-record-form-span-full"
                 label="Profile photo"
-                error={
-                  typeof editForm.formState.errors.profileImage?.message === "string"
-                    ? editForm.formState.errors.profileImage.message
-                    : undefined
-                }
+                error={profileImageFieldError(editForm.formState.errors)}
               >
                 <AdminMediaImageUpload
                   key={`edit-user-photo-${user._id}`}
                   module={MEDIA_MODULES.users}
                   value={editProfileImage}
+                  previewSize="large"
+                  hasError={!!editForm.formState.errors.profileImage}
                   persistedObjectKey={editPersistedProfileKey}
                   onChange={(media, meta) => {
                     editForm.setValue("profileImage", media, {
@@ -436,6 +499,33 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
           </form>
         </AdminRecordPanel>
       )}
+      <AdminConfirmModal
+        open={confirmAccessChangeOpen}
+        onOpenChange={(open) => {
+          if (!open && !updateMutation.isPending) {
+            setConfirmAccessChangeOpen(false);
+            setPendingEditValues(null);
+          }
+        }}
+        title="Update email or role?"
+        description="This signs the user out everywhere."
+        headerIcon={<HiOutlineShieldExclamation className="h-5 w-5" aria-hidden />}
+        onCancel={() => {
+          if (updateMutation.isPending) {
+            return;
+          }
+          setConfirmAccessChangeOpen(false);
+          setPendingEditValues(null);
+        }}
+        onConfirm={confirmAccessChange}
+        confirmLabel="Save and sign out user"
+        isLoading={updateMutation.isPending}
+      >
+        <AdminConfirmMessage
+          lead="Changing this user’s email or role ends every active session for them."
+          detail="They must sign in again with the updated credentials and permissions. Do you want to continue?"
+        />
+      </AdminConfirmModal>
     </AdminRecordPage>
   );
 }

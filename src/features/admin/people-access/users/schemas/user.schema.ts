@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { combinePhone } from "@/lib/utils/phone";
 
-const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "Invalid role identifier.");
+const createRoleIdSchema = z
+  .string()
+  .trim()
+  .min(1, "Role is required.")
+  .regex(/^[a-f\d]{24}$/i, "Select a valid role.");
 
 const personNameSchema = z
   .string()
@@ -9,22 +13,12 @@ const personNameSchema = z
   .min(2, "Must be at least 2 characters.")
   .max(200, "Must be at most 200 characters.");
 
-/** Format only after `@`; required / incomplete-address checks run on submit (see applyEmailSubmitValidation). */
 const emailSchema = z
   .string()
   .trim()
+  .min(1, "Email is required.")
   .max(254, "Email must be at most 254 characters.")
-  .superRefine((value, ctx) => {
-    if (!value || !value.includes("@")) {
-      return;
-    }
-    if (!z.string().email().safeParse(value).success) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Enter a valid email address.",
-      });
-    }
-  });
+  .email("Enter a valid email address.");
 
 const uploadedProfileImageSchema = z.object({
   key: z.string().min(1),
@@ -79,7 +73,7 @@ export const createUserFormSchema = z
     firstName: personNameSchema,
     lastName: personNameSchema,
     email: emailSchema,
-    roleId: objectIdSchema,
+    roleId: createRoleIdSchema,
     phoneCountryCode: phoneCountryCodeSchema,
     phoneNumber: phoneNationalSchema,
     profileImage: createProfileImageSchema,
@@ -100,21 +94,19 @@ export const updateUserFormSchema = z
 
 export type UpdateUserFormValues = z.input<typeof updateUserFormSchema>;
 
-type EmailFieldSetError = (name: "email", error: { type: "manual"; message: string }) => void;
+export const adminEditUserFormSchema = z
+  .object({
+    firstName: personNameSchema,
+    lastName: personNameSchema,
+    email: emailSchema,
+    roleId: createRoleIdSchema,
+    phoneCountryCode: phoneCountryCodeSchema,
+    phoneNumber: phoneNationalSchema,
+    profileImage: optionalProfileImageSchema,
+  })
+  .superRefine(phoneFieldsRefine);
 
-/** Required + incomplete address (no `@`) — run on submit; keeps onChange quiet until then. */
-export function applyEmailSubmitValidation(email: string, setError: EmailFieldSetError): boolean {
-  const trimmed = email.trim();
-  if (!trimmed) {
-    setError("email", { type: "manual", message: "Email is required." });
-    return false;
-  }
-  if (!trimmed.includes("@")) {
-    setError("email", { type: "manual", message: "Enter a valid email address." });
-    return false;
-  }
-  return true;
-}
+export type AdminEditUserFormValues = z.input<typeof adminEditUserFormSchema>;
 
 export function phoneNumberPayloadFromForm(fields: {
   phoneCountryCode: string;

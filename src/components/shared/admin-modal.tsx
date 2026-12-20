@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { HiOutlineCheck, HiOutlineChevronDown } from "react-icons/hi2";
+import { useId, type ChangeEvent, type ReactNode } from "react";
 import { Dialog, type DialogProps } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils/cn";
 
 /** Admin-themed modal shell (portal + theme tokens). Re-export of `Dialog` for app-wide use. */
@@ -78,7 +78,7 @@ export interface AdminModalFilterOption<T extends string = string> {
   label: string;
 }
 
-/** Themed filter dropdown (custom list; not native `<select>`). */
+/** Filter field select — native `<select>` for reliable behavior inside modals. */
 export function AdminModalFilterSelect<T extends string>({
   label,
   value,
@@ -93,87 +93,28 @@ export function AdminModalFilterSelect<T extends string>({
   className?: string;
 }) {
   const fieldId = useId();
-  const listboxId = useId();
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
 
-  const selectedLabel = options.find((opt) => opt.value === value)?.label ?? "Select…";
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    onChange(event.target.value as T);
+  };
 
   return (
     <div className={cn("admin-modal-filter-field", className)}>
-      <span id={`${fieldId}-label`} className="admin-modal-filter-label">
+      <label htmlFor={fieldId} className="admin-modal-filter-label">
         {label}
-      </span>
-      <div ref={wrapRef} className="admin-modal-filter-select-wrap">
-        <button
-          type="button"
-          id={fieldId}
-          className={cn("admin-modal-filter-trigger", open && "admin-modal-filter-trigger--open")}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={listboxId}
-          aria-labelledby={`${fieldId}-label`}
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          <span className="admin-modal-filter-trigger-label">{selectedLabel}</span>
-          <HiOutlineChevronDown
-            className={cn("admin-modal-filter-select-icon", open && "admin-modal-filter-select-icon--open")}
-            aria-hidden
-          />
-        </button>
-        {open && (
-          <ul
-            id={listboxId}
-            className="admin-modal-filter-options"
-            role="listbox"
-            aria-labelledby={`${fieldId}-label`}
-          >
-            {options.map((opt) => {
-              const isSelected = opt.value === value;
-              return (
-                <li key={opt.value} role="presentation">
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    className={cn(
-                      "admin-modal-filter-option",
-                      isSelected && "admin-modal-filter-option--selected"
-                    )}
-                    onClick={() => {
-                      onChange(opt.value);
-                      setOpen(false);
-                    }}
-                  >
-                    <span className="admin-modal-filter-option-label">{opt.label}</span>
-                    {isSelected && (
-                      <HiOutlineCheck className="admin-modal-filter-option-check" aria-hidden />
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+      </label>
+      <Select
+        id={fieldId}
+        className="admin-modal-filter-native-select"
+        value={value}
+        onChange={handleChange}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </Select>
     </div>
   );
 }

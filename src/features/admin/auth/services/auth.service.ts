@@ -7,6 +7,7 @@ import type {
   LoginResponseData,
   PublicUser,
 } from "@/features/admin/auth/types/auth.types";
+import { normalizePublicUser } from "@/features/admin/people-access/users/utils/public-user.mapper";
 
 export const authService = {
   async login(payload: LoginPayload) {
@@ -14,7 +15,13 @@ export const authService = {
       apiEndpoints.auth.login,
       payload
     );
-    return data;
+    return {
+      ...data,
+      data: {
+        ...data.data,
+        user: normalizePublicUser(data.data.user),
+      },
+    };
   },
 
   async logout() {
@@ -29,7 +36,7 @@ export const authService = {
     const { data } = await apiClient.get<ApiSuccessResponse<PublicUser>>(
       apiEndpoints.auth.me
     );
-    return data;
+    return { ...data, data: normalizePublicUser(data.data) };
   },
 
   async firstLoginChangePassword(payload: ChangePasswordPayload) {
@@ -37,7 +44,10 @@ export const authService = {
       apiEndpoints.auth.firstLoginChangePassword,
       payload
     );
-    return data;
+    return {
+      ...data,
+      data: { user: normalizePublicUser(data.data.user) },
+    };
   },
 
   async changePassword(payload: ChangePasswordPayload) {
@@ -45,6 +55,9 @@ export const authService = {
       apiEndpoints.auth.changePassword,
       payload
     );
-    return data;
+    return {
+      ...data,
+      data: { user: normalizePublicUser(data.data.user) },
+    };
   },
 };

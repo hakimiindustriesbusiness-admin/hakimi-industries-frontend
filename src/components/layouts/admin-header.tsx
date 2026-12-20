@@ -76,6 +76,7 @@ export function AdminHeader({ title, mobileNavOpen, onMobileNavToggle }: AdminHe
           >
             <Avatar
               src={user?.profileImage?.url}
+              objectKey={user?.profileImage?.key}
               alt={displayName}
               initials={user ? getUserInitials(user.firstName, user.lastName) : "?"}
               size="sm"

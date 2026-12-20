@@ -99,21 +99,21 @@ export function RolesPermissionsPanel() {
         </AdminConfirmModal>
       }
     >
-      <Table variant="admin">
+      <Table variant="admin" className="admin-table--roles">
         <colgroup>
-          <col style={{ width: "20%" }} />
-          <col style={{ width: "18%" }} />
-          <col style={{ width: "24%" }} />
-          <col style={{ width: "6.5rem" }} />
-          <col style={{ width: "10%" }} />
+          <col className="admin-table-col-name" style={{ width: "20%" }} />
+          <col className="admin-table-col-slug" style={{ width: "18%" }} />
+          <col className="admin-table-col-access" style={{ width: "24%" }} />
+          <col className="admin-table-col-default" style={{ width: "6.5rem" }} />
+          <col className="admin-table-col-status" style={{ width: "10%" }} />
           <col className="admin-table-col-actions" style={{ width: "10.5rem" }} />
         </colgroup>
         <TableHead>
           <TableRow>
             <TableHeader>Name</TableHeader>
-            <TableHeader>Slug</TableHeader>
+            <TableHeader className="admin-table-th-slug">Slug</TableHeader>
             <TableHeader>Access</TableHeader>
-            <TableHeader className="text-center">Default</TableHeader>
+            <TableHeader className="text-center admin-table-th-default">Default</TableHeader>
             <TableHeader>Status</TableHeader>
             <AdminTableActionsHeader />
           </TableRow>
@@ -124,7 +124,7 @@ export function RolesPermissionsPanel() {
               <TableCell className="font-medium">
                 <AdminTableText>{role.name}</AdminTableText>
               </TableCell>
-              <TableCell>
+              <TableCell className="admin-table-td-slug">
                 <AdminTableText>{role.slug}</AdminTableText>
               </TableCell>
               <TableCell>
@@ -134,7 +134,7 @@ export function RolesPermissionsPanel() {
                   variant="compact"
                 />
               </TableCell>
-              <TableCell className="text-center">
+              <TableCell className="text-center admin-table-td-default">
                 <span
                   className="inline-flex items-center justify-center"
                   role="img"

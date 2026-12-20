@@ -64,13 +64,13 @@ export function Dialog({
       className={cn("admin-modal-root", className)}
       data-theme-scope={themeScope ?? undefined}
     >
+      <button
+        type="button"
+        className="admin-modal-overlay"
+        aria-label="Close dialog overlay"
+        onClick={() => onOpenChange(false)}
+      />
       <div className="admin-modal-viewport">
-        <button
-          type="button"
-          className="admin-modal-overlay"
-          aria-label="Close dialog overlay"
-          onClick={() => onOpenChange(false)}
-        />
         <div
           ref={dialogRef}
           role="dialog"

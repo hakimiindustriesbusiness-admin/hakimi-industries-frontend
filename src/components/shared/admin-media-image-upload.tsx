@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import { HiOutlineArrowUpTray, HiOutlineXMark } from "react-icons/hi2";
+import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { HiOutlineArrowUpTray, HiOutlinePhoto, HiOutlineXMark } from "react-icons/hi2";
 import { Spinner } from "@/components/ui/spinner";
 import {
   PROFILE_IMAGE_ACCEPT_ATTR,
@@ -12,6 +12,7 @@ import type { MediaModule } from "@/lib/constants/media.constants";
 import { replaceMediaUpload, mediaService } from "@/lib/services/media.service";
 import { ApiError } from "@/lib/api/api-error";
 import type { StoredMediaObject } from "@/types/media.types";
+import { resolveMediaDisplayUrl } from "@/lib/utils/media-url";
 import { cn } from "@/lib/utils/cn";
 
 export interface AdminMediaImageUploadChangeMeta {
@@ -32,12 +33,35 @@ export interface AdminMediaImageUploadProps {
   hint?: string;
   showExternalError?: boolean;
   error?: string;
+  hasError?: boolean;
   maxSizeMb?: number;
+  /** Larger thumbnail for record edit screens. */
+  previewSize?: "default" | "large";
 }
 
 function basenameFromKey(key: string): string {
   const parts = key.split("/");
   return parts[parts.length - 1] ?? key;
+}
+
+function replaceLocalPreview(
+  setPreview: Dispatch<SetStateAction<string | null>>,
+  next: string | null
+) {
+  setPreview((current) => {
+    if (current) {
+      URL.revokeObjectURL(current);
+    }
+    return next;
+  });
+}
+
+function formatMegabytes(bytes: number): string {
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 0.1) {
+    return `${mb.toFixed(mb >= 10 ? 0 : 1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 export function AdminMediaImageUpload({
@@ -48,19 +72,44 @@ export function AdminMediaImageUpload({
   existingPreviewUrl,
   disabled = false,
   className,
-  label = "Upload photo",
-  hint = `JPG, PNG, or WebP. Max ${PROFILE_IMAGE_MAX_MB} MB.`,
+  label,
+  hint,
   error,
+  hasError = false,
   showExternalError = true,
   maxSizeMb = PROFILE_IMAGE_MAX_MB,
+  previewSize = "default",
 }: AdminMediaImageUploadProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+  const [lastPickedName, setLastPickedName] = useState<string | null>(null);
+  const [lastPickedSize, setLastPickedSize] = useState<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (localPreviewUrl) {
+        URL.revokeObjectURL(localPreviewUrl);
+      }
+    };
+  }, [localPreviewUrl]);
 
   const showPersistedPreview = !value && !!existingPreviewUrl;
-  const imageSrc = value?.url ?? (showPersistedPreview ? existingPreviewUrl : null);
+  const remotePreviewUrl = (() => {
+    if (value?.key) {
+      return resolveMediaDisplayUrl(value);
+    }
+    if (showPersistedPreview && existingPreviewUrl && persistedObjectKey) {
+      return resolveMediaDisplayUrl({ key: persistedObjectKey, url: existingPreviewUrl });
+    }
+    if (showPersistedPreview && existingPreviewUrl) {
+      return existingPreviewUrl;
+    }
+    return null;
+  })();
+  const imageSrc = localPreviewUrl ?? remotePreviewUrl;
   const displayError = localError ?? (showExternalError ? error : undefined);
   const controlsDisabled = disabled || isBusy;
 
@@ -83,14 +132,17 @@ export function AdminMediaImageUpload({
 
     const maxBytes = maxSizeMb * 1024 * 1024;
     if (file.size > maxBytes) {
-      setLocalError(`File must be ${maxSizeMb} MB or smaller.`);
+      setLocalError(`Image must be ${maxSizeMb} MB or smaller.`);
       return;
     }
     if (!(PROFILE_IMAGE_ACCEPTED_TYPES as readonly string[]).includes(file.type)) {
-      setLocalError("Use JPG, PNG, or WebP.");
+      setLocalError("Use a JPG, PNG, or WebP image.");
       return;
     }
 
+    setLastPickedName(file.name);
+    setLastPickedSize(file.size);
+    replaceLocalPreview(setLocalPreviewUrl, URL.createObjectURL(file));
     setIsBusy(true);
     try {
       const response = await replaceMediaUpload({
@@ -102,7 +154,11 @@ export function AdminMediaImageUpload({
       onChange(response.data, { clearedPersisted: hadPersisted });
     } catch (err) {
       const message =
-        err instanceof ApiError ? err.message : "Unable to upload image. Please try again.";
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Unable to upload image. Please try again.";
       setLocalError(message);
     } finally {
       setIsBusy(false);
@@ -118,6 +174,9 @@ export function AdminMediaImageUpload({
     const clearingPersisted = Boolean(persistedObjectKey && !value?.key);
 
     if (!keyToDelete) {
+      replaceLocalPreview(setLocalPreviewUrl, null);
+      setLastPickedName(null);
+      setLastPickedSize(null);
       onChange(null);
       if (inputRef.current) {
         inputRef.current.value = "";
@@ -128,10 +187,17 @@ export function AdminMediaImageUpload({
     setIsBusy(true);
     try {
       await mediaService.delete({ objectKey: keyToDelete });
+      replaceLocalPreview(setLocalPreviewUrl, null);
+      setLastPickedName(null);
+      setLastPickedSize(null);
       onChange(null, { clearedPersisted: clearingPersisted });
     } catch (err) {
       const message =
-        err instanceof ApiError ? err.message : "Unable to remove image. Please try again.";
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Unable to remove image. Please try again.";
       setLocalError(message);
     } finally {
       setIsBusy(false);
@@ -141,50 +207,97 @@ export function AdminMediaImageUpload({
     }
   };
 
-  const displayName = value?.key
-    ? basenameFromKey(value.key)
-    : persistedObjectKey
-      ? basenameFromKey(persistedObjectKey)
-      : null;
+  const displayName =
+    lastPickedName ??
+    (value?.key
+      ? basenameFromKey(value.key)
+      : persistedObjectKey
+        ? basenameFromKey(persistedObjectKey)
+        : null);
+
+  const sizeLabel =
+    lastPickedSize != null
+      ? formatMegabytes(lastPickedSize)
+      : value?.key
+        ? "Uploaded"
+        : null;
 
   return (
-    <div className={cn("admin-file-upload", controlsDisabled && "admin-file-upload--disabled", className)}>
+    <div
+      className={cn(
+        "admin-media-upload",
+        previewSize === "large" && "admin-media-upload--large",
+        controlsDisabled && "admin-media-upload--disabled",
+        className
+      )}
+    >
       <input
         ref={inputRef}
         id={inputId}
         type="file"
         accept={PROFILE_IMAGE_ACCEPT_ATTR}
-        className="admin-file-upload-input"
+        className="admin-media-upload-input"
         disabled={controlsDisabled}
+        aria-invalid={hasError || Boolean(displayError)}
         onChange={(e) => void handleFile(e.target.files?.[0] ?? null)}
       />
 
-      <div className="admin-file-upload-layout">
-        <div className="admin-file-upload-preview">
-          {isBusy ? (
-            <div className="admin-file-upload-placeholder" aria-busy="true">
-              <Spinner className="h-6 w-6 text-[var(--admin-muted)]" />
-            </div>
-          ) : imageSrc ? (
+      <div
+        className={cn(
+          "admin-media-upload-card",
+          imageSrc && "admin-media-upload-card--has-image",
+          (hasError || displayError) && "admin-media-upload-card--error"
+        )}
+      >
+        <div
+          className={cn(
+            "admin-media-upload-preview",
+            isBusy && "admin-media-upload-preview--busy"
+          )}
+          aria-busy={isBusy}
+        >
+          {imageSrc ? (
             // eslint-disable-next-line @next/next/no-img-element -- blob / CDN URLs
-            <img src={imageSrc} alt="" className="admin-file-upload-image" />
+            <img src={imageSrc} alt="" className="admin-media-upload-image" />
           ) : (
-            <div className="admin-file-upload-placeholder" aria-hidden>
-              <HiOutlineArrowUpTray className="h-6 w-6" />
+            <div className="admin-media-upload-placeholder" aria-hidden>
+              <HiOutlinePhoto className="admin-media-upload-placeholder-icon" />
             </div>
           )}
+          {isBusy ? (
+            <div className="admin-media-upload-preview-overlay">
+              <Spinner className="h-6 w-6 text-[var(--admin-muted)]" />
+            </div>
+          ) : null}
         </div>
 
-        <div className="admin-file-upload-meta">
-          {label ? <span className="admin-file-upload-label">{label}</span> : null}
-          {hint ? <span className="admin-file-upload-hint">{hint}</span> : null}
-          {displayName ? <span className="admin-file-upload-filename">{displayName}</span> : null}
-          <div className="admin-file-upload-actions">
-            <label htmlFor={inputId} className="admin-file-upload-choose">
-              {imageSrc ? "Replace" : "Choose file"}
+        <div className="admin-media-upload-body">
+          {label ? <p className="admin-media-upload-title">{label}</p> : null}
+          {hint ? <p className="admin-media-upload-hint">{hint}</p> : null}
+
+          <ul className="admin-media-upload-specs" aria-label="Image requirements">
+            <li>JPG, PNG, WebP</li>
+            <li>Max {maxSizeMb} MB</li>
+          </ul>
+
+          {displayName ? (
+            <div className="admin-media-upload-file-meta">
+              <span className="admin-media-upload-file-name">{displayName}</span>
+              {sizeLabel ? <span className="admin-media-upload-file-size">{sizeLabel}</span> : null}
+            </div>
+          ) : null}
+
+          <div className="admin-media-upload-actions">
+            <label htmlFor={inputId} className="admin-media-upload-btn admin-media-upload-btn--primary">
+              <HiOutlineArrowUpTray className="h-4 w-4" aria-hidden />
+              {imageSrc ? "Replace photo" : "Upload photo"}
             </label>
             {(value || imageSrc) && !controlsDisabled ? (
-              <button type="button" className="admin-file-upload-clear" onClick={() => void clear()}>
+              <button
+                type="button"
+                className="admin-media-upload-btn admin-media-upload-btn--ghost"
+                onClick={() => void clear()}
+              >
                 <HiOutlineXMark className="h-4 w-4" aria-hidden />
                 Remove
               </button>
@@ -193,7 +306,7 @@ export function AdminMediaImageUpload({
         </div>
       </div>
 
-      {displayError ? <p className="admin-file-upload-error">{displayError}</p> : null}
+      {displayError ? <p className="admin-media-upload-error">{displayError}</p> : null}
     </div>
   );
 }

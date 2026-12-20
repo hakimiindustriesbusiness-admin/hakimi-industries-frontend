@@ -176,10 +176,10 @@ export function UsersDirectory() {
     >
       <Table variant="admin">
         <colgroup>
-          <col style={{ width: "22%" }} />
-          <col style={{ width: "30%" }} />
-          <col style={{ width: "20%" }} />
-          <col style={{ width: "14%" }} />
+          <col className="admin-table-col-name" style={{ width: "22%" }} />
+          <col className="admin-table-col-email" style={{ width: "30%" }} />
+          <col className="admin-table-col-role" style={{ width: "20%" }} />
+          <col className="admin-table-col-status" style={{ width: "14%" }} />
           <col className="admin-table-col-actions" style={{ width: "8.75rem" }} />
         </colgroup>
         <TableHead>

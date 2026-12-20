@@ -3,40 +3,44 @@
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  HiOutlineCheckCircle,
+  HiOutlineEnvelope,
+  HiOutlinePhone,
+  HiOutlineShieldCheck,
+  HiOutlineUser,
+  HiOutlineXCircle,
+} from "react-icons/hi2";
 import { useAuthStore } from "@/stores/auth-store";
 import { useAuthMeQuery } from "@/features/admin/auth/hooks/use-auth";
 import { AdminListPage } from "@/components/shared/admin-list-page";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminProfilePhoto } from "@/components/shared/admin-profile-photo";
+import { AdminRecordFormGrid } from "@/components/shared/admin-record-page";
+import { PermissionsPreview } from "@/features/admin/people-access/roles-permissions/components/permissions-preview";
+import type { ModulePermissionEntry } from "@/features/admin/people-access/roles-permissions/types/role.types";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { PasswordInput } from "@/components/ui/password-input";
 import { AdminMediaImageUpload } from "@/components/shared/admin-media-image-upload";
 import { AdminPhoneFormField } from "@/components/shared/admin-phone-field";
 import { DEFAULT_PHONE_COUNTRY_CODE } from "@/lib/constants/phone-country-codes.constants";
-import { parseStoredPhone } from "@/lib/utils/phone";
+import { formatPhoneDisplay, parseStoredPhone } from "@/lib/utils/phone";
 import {
   phoneNumberPayloadFromForm,
   updateUserFormSchema,
   type UpdateUserFormValues,
 } from "@/features/admin/people-access/users/schemas/user.schema";
+import { profileImageFieldError } from "@/features/admin/people-access/users/utils/form-errors";
 import { usersService } from "@/features/admin/people-access/users/services/users.service";
 import { MEDIA_MODULES } from "@/lib/constants/media.constants";
-import { authService } from "@/features/admin/auth/services/auth.service";
-import {
-  changePasswordFormSchema,
-  type ChangePasswordFormValues,
-} from "@/features/admin/auth/schemas/change-password.schema";
-import { PASSWORD_SPECIAL_CHARS } from "@/lib/constants/auth.constants";
 import { toastSuccess } from "@/lib/feedback/toast";
 import { adminFormValidation } from "@/lib/constants/form.constants";
-import { getPermissionModuleLabel } from "@/config/permission-modules.config";
-import { MODULE_ACTION_KEYS, MODULE_ACTION_LABELS } from "@/features/admin/people-access/roles-permissions/types/role.types";
 import { rolesService } from "@/features/admin/people-access/roles-permissions/services/roles.service";
-import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getUserDisplayName, getUserInitials } from "@/lib/auth/auth-helpers";
+import type { UserProfileImage } from "@/features/admin/auth/types/auth.types";
 
 export function MyProfilePanel() {
   const user = useAuthStore((s) => s.user);
@@ -58,7 +62,7 @@ export function MyProfilePanel() {
       lastName: user?.lastName ?? "",
       phoneCountryCode: phoneDefaults.countryCode || DEFAULT_PHONE_COUNTRY_CODE,
       phoneNumber: phoneDefaults.nationalNumber,
-      profileImage: null,
+      profileImage: user?.profileImage ?? null,
     },
   });
 
@@ -67,9 +71,7 @@ export function MyProfilePanel() {
   const persistedProfileKey =
     serverProfileKey && !hiddenServerProfileKeys.has(serverProfileKey) ? serverProfileKey : null;
   const profileClearedOnServer =
-    serverProfileKey != null &&
-    hiddenServerProfileKeys.has(serverProfileKey) &&
-    !profileImage;
+    serverProfileKey != null && hiddenServerProfileKeys.has(serverProfileKey) && !profileImage;
 
   const hideServerProfileKey = (key: string) => {
     setHiddenServerProfileKeys((prev) => {
@@ -81,11 +83,6 @@ export function MyProfilePanel() {
       return next;
     });
   };
-
-  const passwordForm = useForm<ChangePasswordFormValues>({
-    resolver: zodResolver(changePasswordFormSchema),
-    defaultValues: { currentPassword: "", password: "", confirmPassword: "" },
-  });
 
   const roleQuery = useQuery({
     queryKey: ["roles", user?.roleId],
@@ -100,11 +97,12 @@ export function MyProfilePanel() {
         lastName: values.lastName,
         phoneNumber: phoneNumberPayloadFromForm(values),
       };
+      const profileDirty = profileForm.getFieldState("profileImage").isDirty;
       const body =
-        values.profileImage?.key != null
-          ? { ...payload, profileImageKey: values.profileImage.key }
+        profileDirty && values.profileImage?.key != null
+          ? { ...payload, profileImage: values.profileImage }
           : profileClearedOnServer
-            ? { ...payload, profileImageKey: null }
+            ? { ...payload, profileImage: null }
             : payload;
       return usersService.update(user!._id, body);
     },
@@ -115,166 +113,194 @@ export function MyProfilePanel() {
     },
   });
 
-  const changePassword = useMutation({
-    mutationFn: (values: ChangePasswordFormValues) =>
-      authService.changePassword({
-        currentPassword: values.currentPassword,
-        newPassword: values.password,
-      }),
-    onSuccess: (response) => {
-      setSession(response.data.user, false);
-      passwordForm.reset();
-      toastSuccess("Password updated.");
-    },
-  });
-
   if (!user) {
     return null;
   }
 
-  const permissions = roleQuery.data?.data.permissions;
+  const displayName = getUserDisplayName(user.firstName, user.lastName);
+  const heroProfileImage: UserProfileImage | null | undefined =
+    profileImage ?? user.profileImage ?? null;
+  const role = roleQuery.data?.data;
+  const permissions = (role?.permissions ?? []) as ModulePermissionEntry[];
 
   return (
-    <AdminListPage title="My Profile" description="Personal details and account security.">
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Profile information</CardTitle>
-            <CardDescription>Update your contact details.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form
-              className="space-y-4"
-              noValidate
-              onSubmit={profileForm.handleSubmit((values) => {
-                updateProfile.mutate(values);
-              })}
-            >
-              <FormField label="Email">
-                <Input value={user.email} disabled />
-              </FormField>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="First name" error={profileForm.formState.errors.firstName?.message} required>
-                  <Input {...profileForm.register("firstName")} maxLength={200} />
-                </FormField>
-                <FormField label="Last name" error={profileForm.formState.errors.lastName?.message} required>
-                  <Input {...profileForm.register("lastName")} maxLength={200} />
-                </FormField>
-              </div>
-              <AdminPhoneFormField
-                control={profileForm.control}
-                setValue={profileForm.setValue}
-                errors={profileForm.formState.errors}
-                countryCodeName="phoneCountryCode"
-                nationalNumberName="phoneNumber"
-                required
-              />
-              <FormField
-                label="Profile photo"
-                error={
-                  typeof profileForm.formState.errors.profileImage?.message === "string"
-                    ? profileForm.formState.errors.profileImage.message
-                    : undefined
-                }
-              >
-                <AdminMediaImageUpload
-                  module={MEDIA_MODULES.users}
-                  value={profileImage}
-                  persistedObjectKey={persistedProfileKey}
-                  onChange={(media, meta) => {
-                    profileForm.setValue("profileImage", media, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                    if (meta?.clearedPersisted && serverProfileKey) {
-                      hideServerProfileKey(serverProfileKey);
-                    }
-                  }}
-                  existingPreviewUrl={persistedProfileKey ? user.profileImage?.url : null}
-                  showExternalError={false}
-                  label=""
-                />
-              </FormField>
-              <Button type="submit" isLoading={updateProfile.isPending}>
-                Save profile
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+    <AdminListPage
+      title="My profile"
+      description="Manage your personal details and profile photo."
+      className="admin-profile-page"
+    >
+      <section className="admin-profile-hero" aria-label="Profile summary">
+        <div className="admin-profile-hero-layout">
+          <div className="admin-profile-hero-media">
+            {heroProfileImage?.key ? (
+              <AdminProfilePhoto profileImage={heroProfileImage} variant="hero" emptyLabel="" />
+            ) : (
+              <span className="admin-profile-hero-initials" aria-hidden>
+                {getUserInitials(user.firstName, user.lastName)}
+              </span>
+            )}
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Account</CardTitle>
-            <CardDescription>Role and permissions (read-only)</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <p>
-              Role: <span className="font-medium">{user.role?.name ?? "—"}</span>
-            </p>
-            <p>
-              Status:{" "}
-              <Badge variant={user.isActive ? "success" : "danger"}>
-                {user.isActive ? "Active" : "Inactive"}
-              </Badge>
-            </p>
-            {roleQuery.isError && (
-              <ErrorState message="Unable to load role permissions." title="Permissions unavailable" />
-            )}
-            {roleQuery.data?.data.isAllModuleAccessible && (
-              <p className="text-[var(--admin-muted)]">This role has access to all modules.</p>
-            )}
-            {permissions && permissions.length > 0 && (
-              <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--admin-border)] p-3">
-                {permissions.map((entry) => (
-                  <div key={entry.module}>
-                    <p className="font-medium">{getPermissionModuleLabel(entry.module)}</p>
-                    <div className="mt-1 flex flex-wrap gap-2">
-                      {MODULE_ACTION_KEYS.filter((key) => entry[key]).map((key) => (
-                        <Badge key={key} variant="default">
-                          {MODULE_ACTION_LABELS[key]}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+          <div className="admin-profile-hero-content">
+            <div className="admin-profile-hero-title-row">
+              <h2 className="admin-profile-hero-name">{displayName}</h2>
+              <div className="admin-profile-hero-badges">
+                {user.role?.name ? (
+                  <span className="admin-profile-hero-badge admin-profile-hero-badge--role">
+                    <HiOutlineShieldCheck aria-hidden className="admin-profile-hero-badge-icon" />
+                    {user.role.name}
+                  </span>
+                ) : null}
+                <span
+                  className={
+                    user.isActive
+                      ? "admin-profile-hero-badge admin-profile-hero-badge--status-active"
+                      : "admin-profile-hero-badge admin-profile-hero-badge--status-inactive"
+                  }
+                >
+                  {user.isActive ? (
+                    <HiOutlineCheckCircle aria-hidden className="admin-profile-hero-badge-icon" />
+                  ) : (
+                    <HiOutlineXCircle aria-hidden className="admin-profile-hero-badge-icon" />
+                  )}
+                  {user.isActive ? (
+                    <>
+                      <span className="admin-profile-hero-status-dot" aria-hidden />
+                      Active
+                    </>
+                  ) : (
+                    "Inactive"
+                  )}
+                </span>
               </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+            </div>
 
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle>Change password</CardTitle>
-          <CardDescription>Update your account password.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            className="grid max-w-xl gap-4"
-            onSubmit={passwordForm.handleSubmit((values) => {
-              changePassword.mutate(values);
-            })}
-          >
-            <FormField label="Current password" error={passwordForm.formState.errors.currentPassword?.message} required>
-              <PasswordInput {...passwordForm.register("currentPassword")} />
+            <ul className="admin-profile-hero-contacts">
+              <li>
+                <span className="admin-profile-hero-contact-icon-wrap" aria-hidden>
+                  <HiOutlineEnvelope className="h-4 w-4" />
+                </span>
+                <span className="admin-profile-hero-contact-text">{user.email}</span>
+              </li>
+              {user.phoneNumber ? (
+                <li>
+                  <span className="admin-profile-hero-contact-icon-wrap" aria-hidden>
+                    <HiOutlinePhone className="h-4 w-4" />
+                  </span>
+                  <span className="admin-profile-hero-contact-text">
+                    {formatPhoneDisplay(user.phoneNumber)}
+                  </span>
+                </li>
+              ) : null}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="admin-profile-section">
+        <header className="admin-profile-section-header">
+          <span className="admin-profile-section-icon" aria-hidden>
+            <HiOutlineUser className="h-5 w-5" />
+          </span>
+          <div>
+            <h3 className="admin-profile-section-title">Personal information</h3>
+          </div>
+        </header>
+        <form
+          className="admin-profile-section-body admin-record-form"
+          noValidate
+          onSubmit={profileForm.handleSubmit((values) => updateProfile.mutate(values))}
+        >
+          <AdminRecordFormGrid>
+            <FormField label="Email" className="admin-record-form-span-full">
+              <Input value={user.email} disabled className="admin-input-readonly" />
             </FormField>
             <FormField
-              label="New password"
-              hint={`Special characters allowed: ${PASSWORD_SPECIAL_CHARS}`}
-              error={passwordForm.formState.errors.password?.message}
+              label="First name"
+              error={profileForm.formState.errors.firstName?.message}
               required
             >
-              <PasswordInput autoComplete="new-password" {...passwordForm.register("password")} />
+              <Input
+                {...profileForm.register("firstName")}
+                maxLength={200}
+                hasError={!!profileForm.formState.errors.firstName}
+              />
             </FormField>
-            <FormField label="Confirm password" error={passwordForm.formState.errors.confirmPassword?.message} required>
-              <PasswordInput autoComplete="new-password" {...passwordForm.register("confirmPassword")} />
+            <FormField label="Last name" error={profileForm.formState.errors.lastName?.message} required>
+              <Input
+                {...profileForm.register("lastName")}
+                maxLength={200}
+                hasError={!!profileForm.formState.errors.lastName}
+              />
             </FormField>
-            <Button type="submit" isLoading={changePassword.isPending}>
-              Update password
+            <AdminPhoneFormField
+              className="admin-record-form-span-full"
+              control={profileForm.control}
+              setValue={profileForm.setValue}
+              errors={profileForm.formState.errors}
+              countryCodeName="phoneCountryCode"
+              nationalNumberName="phoneNumber"
+              required
+            />
+            <FormField
+              className="admin-record-form-span-full"
+              label="Profile photo"
+              error={profileImageFieldError(profileForm.formState.errors)}
+            >
+              <AdminMediaImageUpload
+                module={MEDIA_MODULES.users}
+                value={profileImage}
+                previewSize="large"
+                hasError={!!profileForm.formState.errors.profileImage}
+                persistedObjectKey={persistedProfileKey}
+                onChange={(media, meta) => {
+                  profileForm.setValue("profileImage", media, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                  if (meta?.clearedPersisted && serverProfileKey) {
+                    hideServerProfileKey(serverProfileKey);
+                  }
+                }}
+                existingPreviewUrl={persistedProfileKey ? user.profileImage?.url : null}
+                showExternalError={false}
+                label=""
+              />
+            </FormField>
+          </AdminRecordFormGrid>
+          <footer className="admin-profile-section-footer">
+            <Button type="submit" isLoading={updateProfile.isPending}>
+              Save changes
             </Button>
-          </form>
-        </CardContent>
-      </Card>
+          </footer>
+        </form>
+      </section>
+
+      <section className="admin-profile-section admin-profile-section--access">
+        <header className="admin-profile-section-header">
+          <span className="admin-profile-section-icon" aria-hidden>
+            <HiOutlineShieldCheck className="h-5 w-5" />
+          </span>
+          <div>
+            <h3 className="admin-profile-section-title">Access & permissions</h3>
+          </div>
+        </header>
+        <div className="admin-profile-section-body">
+          {roleQuery.isLoading && <Skeleton className="admin-profile-permissions-skeleton" />}
+          {roleQuery.isError && (
+            <ErrorState message="Unable to load role permissions." title="Permissions unavailable" />
+          )}
+          {role?.isAllModuleAccessible ? (
+            <p className="admin-profile-permissions-all">Full access to all modules.</p>
+          ) : null}
+          {role && !role.isAllModuleAccessible && permissions.length > 0 ? (
+            <div className="admin-profile-permissions-table">
+              <h4 className="admin-profile-permissions-table-title">Permissions by module</h4>
+              <PermissionsPreview permissions={permissions} />
+            </div>
+          ) : null}
+        </div>
+      </section>
     </AdminListPage>
   );
 }
