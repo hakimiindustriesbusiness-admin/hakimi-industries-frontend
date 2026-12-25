@@ -25,6 +25,11 @@ export interface AdminListSearchProps {
   statusFilter?: ActiveStatusFilter;
   onStatusFilterChange?: (value: ActiveStatusFilter) => void;
   showStatusFilter?: boolean;
+  filterExtension?: ReactNode;
+  extraActiveFilterCount?: number;
+  onBeforeFilterOpen?: () => void;
+  onAfterFilterApply?: () => void;
+  onFilterReset?: () => void;
 }
 
 export interface AdminListEmptyState {
@@ -97,6 +102,11 @@ export function AdminResourceList({
         statusFilter={search.statusFilter}
         onStatusFilterChange={search.onStatusFilterChange}
         showStatusFilter={search.showStatusFilter}
+        filterExtension={search.filterExtension}
+        extraActiveFilterCount={search.extraActiveFilterCount}
+        onBeforeFilterOpen={search.onBeforeFilterOpen}
+        onAfterFilterApply={search.onAfterFilterApply}
+        onFilterReset={search.onFilterReset}
       />
     ) : undefined;
 

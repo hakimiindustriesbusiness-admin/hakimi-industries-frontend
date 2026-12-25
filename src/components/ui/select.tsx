@@ -1,33 +1,50 @@
 "use client";
 
-import { forwardRef, type SelectHTMLAttributes } from "react";
-import { HiChevronDown } from "react-icons/hi2";
-import { cn } from "@/lib/utils/cn";
+import { forwardRef, type ReactElement, type SelectHTMLAttributes } from "react";
+import {
+  AdminDropdownSelect,
+  type AdminDropdownOption,
+} from "@/components/shared/admin-dropdown";
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   hasError?: boolean;
 }
 
+/** @deprecated Prefer `AdminSelect` with `options`. Maps child `<option>` elements when used. */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, hasError, children, disabled, ...props }, ref) => (
-    <div
-      className={cn(
-        "admin-select-wrap",
-        hasError && "admin-select-wrap--error",
-        disabled && "admin-select-wrap--disabled"
-      )}
-    >
-      <select
+  ({ className, hasError, children, disabled, ...props }, ref) => {
+    const options: AdminDropdownOption[] = [];
+    let placeholder: string | undefined;
+
+    if (children != null) {
+      for (const child of Array.isArray(children) ? children : [children]) {
+        if (child == null || typeof child !== "object" || !("props" in child)) continue;
+        const optionProps = (child as ReactElement).props as {
+          value?: string;
+          children?: React.ReactNode;
+        };
+        const value = optionProps.value ?? "";
+        const label = String(optionProps.children ?? "");
+        if (value === "" && label) {
+          placeholder = label;
+        } else {
+          options.push({ value, label });
+        }
+      }
+    }
+
+    return (
+      <AdminDropdownSelect
         ref={ref}
+        className={className}
+        hasError={hasError}
         disabled={disabled}
-        className={cn("admin-select", className)}
+        placeholder={placeholder}
+        options={options}
         {...props}
-      >
-        {children}
-      </select>
-      <HiChevronDown className="admin-select-chevron" aria-hidden />
-    </div>
-  )
+      />
+    );
+  }
 );
 
 Select.displayName = "Select";

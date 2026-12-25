@@ -103,6 +103,7 @@ export const adminEditUserFormSchema = z
     phoneCountryCode: phoneCountryCodeSchema,
     phoneNumber: phoneNationalSchema,
     profileImage: optionalProfileImageSchema,
+    isActive: z.boolean(),
   })
   .superRefine(phoneFieldsRefine);
 

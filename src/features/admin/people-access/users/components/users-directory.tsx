@@ -5,22 +5,13 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HiOutlineEye, HiOutlinePencilSquare, HiOutlinePower, HiOutlineTrash } from "react-icons/hi2";
 import { adminRoutes } from "@/config/admin-routes.config";
-import { AdminTableActionsCell, AdminTableActionsHeader } from "@/components/shared/admin-table-actions";
+import { AdminTable, adminDefaultTimestamps } from "@/components/shared/admin-table";
 import { AdminTableIconButton } from "@/components/shared/admin-table-icon-button";
-import { AdminTableText } from "@/components/shared/admin-table-text";
+import { USERS_TABLE_COLUMNS } from "@/features/admin/people-access/users/users.table-columns";
 import { DEFAULT_PER_PAGE } from "@/lib/constants/api.constants";
 import { usersService } from "@/features/admin/people-access/users/services/users.service";
 import { AdminResourceList } from "@/components/shared/admin-list-resource";
 import { useAdminListFilters } from "@/hooks/use-admin-list-filters";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { AdminConfirmMessage, AdminConfirmModal } from "@/components/shared/admin-modal";
 import { ApiError } from "@/lib/api/api-error";
 import type { PaginationMeta } from "@/types/api.types";
@@ -174,78 +165,48 @@ export function UsersDirectory() {
         </>
       }
     >
-      <Table variant="admin">
-        <colgroup>
-          <col className="admin-table-col-name" style={{ width: "22%" }} />
-          <col className="admin-table-col-email" style={{ width: "30%" }} />
-          <col className="admin-table-col-role" style={{ width: "20%" }} />
-          <col className="admin-table-col-status" style={{ width: "14%" }} />
-          <col className="admin-table-col-actions" style={{ width: "8.75rem" }} />
-        </colgroup>
-        <TableHead>
-          <TableRow>
-            <TableHeader>Name</TableHeader>
-            <TableHeader>Email</TableHeader>
-            <TableHeader>Role</TableHeader>
-            <TableHeader>Status</TableHeader>
-            <AdminTableActionsHeader />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {users.map((user) => {
-            const fullName = `${user.firstName} ${user.lastName}`.trim();
-            const roleName = user.role?.name ?? "";
-            return (
-              <TableRow key={user._id}>
-                <TableCell className="font-medium">
-                  <AdminTableText>{fullName}</AdminTableText>
-                </TableCell>
-                <TableCell>
-                  <AdminTableText>{user.email}</AdminTableText>
-                </TableCell>
-                <TableCell>
-                  <AdminTableText tooltip={roleName || undefined}>{roleName || "—"}</AdminTableText>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={user.isActive ? "success" : "danger"}>
-                    {user.isActive ? "Active" : "Inactive"}
-                  </Badge>
-                </TableCell>
-                    <AdminTableActionsCell>
-                      <AdminTableIconButton
-                        label="View user"
-                        onClick={() => router.push(adminRoutes.userView(user._id))}
-                      >
-                        <HiOutlineEye className="h-[1.125rem] w-[1.125rem]" aria-hidden />
-                      </AdminTableIconButton>
-                      <AdminTableIconButton
-                        label="Edit user"
-                        onClick={() => router.push(adminRoutes.userEdit(user._id))}
-                      >
-                        <HiOutlinePencilSquare className="h-[1.125rem] w-[1.125rem]" aria-hidden />
-                      </AdminTableIconButton>
-                  <AdminTableIconButton
-                    label={user.isActive ? "Deactivate user" : "Activate user"}
-                    tone={user.isActive ? "danger" : "success"}
-                    onClick={() =>
-                      setConfirmUser({
-                        user,
-                        action: user.isActive ? "deactivate" : "activate",
-                      })
-                    }
-                  >
-                    {user.isActive ? (
-                      <HiOutlineTrash className="h-[1.125rem] w-[1.125rem]" aria-hidden />
-                    ) : (
-                      <HiOutlinePower className="h-[1.125rem] w-[1.125rem]" aria-hidden />
-                    )}
-                  </AdminTableIconButton>
-                </AdminTableActionsCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+      <AdminTable
+        rows={users}
+        rowKey={(user) => user._id}
+        columns={USERS_TABLE_COLUMNS}
+        tableClassName="admin-table--users"
+        timestamps={adminDefaultTimestamps()}
+        actions={{
+          actionCount: 3,
+          render: (user) => (
+            <>
+              <AdminTableIconButton
+                label="View user"
+                onClick={() => router.push(adminRoutes.userView(user._id))}
+              >
+                <HiOutlineEye className="h-[1.125rem] w-[1.125rem]" aria-hidden />
+              </AdminTableIconButton>
+              <AdminTableIconButton
+                label="Edit user"
+                onClick={() => router.push(adminRoutes.userEdit(user._id))}
+              >
+                <HiOutlinePencilSquare className="h-[1.125rem] w-[1.125rem]" aria-hidden />
+              </AdminTableIconButton>
+              <AdminTableIconButton
+                label={user.isActive ? "Deactivate user" : "Activate user"}
+                tone={user.isActive ? "danger" : "success"}
+                onClick={() =>
+                  setConfirmUser({
+                    user,
+                    action: user.isActive ? "deactivate" : "activate",
+                  })
+                }
+              >
+                {user.isActive ? (
+                  <HiOutlineTrash className="h-[1.125rem] w-[1.125rem]" aria-hidden />
+                ) : (
+                  <HiOutlinePower className="h-[1.125rem] w-[1.125rem]" aria-hidden />
+                )}
+              </AdminTableIconButton>
+            </>
+          ),
+        }}
+      />
     </AdminResourceList>
   );
 }

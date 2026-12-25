@@ -8,6 +8,7 @@ const variants = {
   danger: "bg-red-50 text-[var(--admin-danger)]",
   info: "bg-blue-50 text-[var(--admin-info)]",
   gold: "bg-amber-50 text-[var(--brand-secondary)]",
+  sidebar: "bg-[var(--admin-sidebar)] text-[var(--admin-sidebar-foreground)]",
 } as const;
 
 export type BadgeVariant = keyof typeof variants;

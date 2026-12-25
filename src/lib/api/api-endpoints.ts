@@ -4,6 +4,10 @@ const auth = `${API_PREFIX}/auth`;
 const users = `${API_PREFIX}/users`;
 const roles = `${API_PREFIX}/roles`;
 const media = `${API_PREFIX}/media`;
+const adminCategories = `${API_PREFIX}/admin/categories`;
+const adminProducts = `${API_PREFIX}/admin/products`;
+const adminProductSpecifications = `${API_PREFIX}/admin/product-specifications`;
+const adminProductVariants = `${API_PREFIX}/admin/product-variants`;
 
 export const apiEndpoints = {
   health: `${API_PREFIX}/health`,
@@ -29,6 +33,40 @@ export const apiEndpoints = {
   media: {
     upload: `${media}/upload`,
     delete: media,
+  },
+  categories: {
+    list: adminCategories,
+    create: adminCategories,
+    byId: (categoryId: string) => `${adminCategories}/${categoryId}`,
+    status: (categoryId: string) => `${adminCategories}/${categoryId}/status`,
+  },
+  products: {
+    list: adminProducts,
+    create: adminProducts,
+    byId: (productId: string) => `${adminProducts}/${productId}`,
+    status: (productId: string) => `${adminProducts}/${productId}/status`,
+    variantSpecifications: (productId: string) =>
+      `${adminProducts}/${productId}/variant-specifications`,
+    variants: (productId: string) => `${adminProducts}/${productId}/variants`,
+    variantById: (productId: string, variantId: string) =>
+      `${adminProducts}/${productId}/variants/${variantId}`,
+    variantStatus: (productId: string, variantId: string) =>
+      `${adminProducts}/${productId}/variants/${variantId}/status`,
+    variantDefault: (productId: string, variantId: string) =>
+      `${adminProducts}/${productId}/variants/${variantId}/default`,
+  },
+  productVariants: {
+    list: adminProductVariants,
+    productOptions: `${adminProductVariants}/products`,
+  },
+  productSpecifications: {
+    list: adminProductSpecifications,
+    create: adminProductSpecifications,
+    byId: (specificationId: string) => `${adminProductSpecifications}/${specificationId}`,
+    bySubcategory: (subcategoryId: string) =>
+      `${adminProductSpecifications}/subcategory/${subcategoryId}`,
+    status: (specificationId: string) =>
+      `${adminProductSpecifications}/${specificationId}/status`,
   },
 } as const;
 

@@ -12,6 +12,7 @@ interface AdminSidebarInnerProps {
   pathname: string;
   collapsed: boolean;
   onClose?: () => void;
+  onRequestExpand?: () => void;
 }
 
 export function AdminSidebarInner({
@@ -19,6 +20,7 @@ export function AdminSidebarInner({
   pathname,
   collapsed,
   onClose,
+  onRequestExpand,
 }: AdminSidebarInnerProps) {
   const isDrawer = variant === "drawer";
   const navCollapsed = isDrawer ? false : collapsed;
@@ -40,6 +42,7 @@ export function AdminSidebarInner({
         pathname={pathname}
         collapsed={navCollapsed}
         onNavigate={isDrawer ? onClose : undefined}
+        onRequestExpand={onRequestExpand}
       />
 
       <div className="admin-sidebar-bottom">

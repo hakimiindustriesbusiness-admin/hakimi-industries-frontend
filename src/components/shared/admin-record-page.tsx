@@ -71,3 +71,112 @@ export function AdminRecordPanel({ children, className }: { children: ReactNode;
 export function AdminRecordFormGrid({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("admin-record-form-grid", className)}>{children}</div>;
 }
+
+type AdminRecordViewHeadingLevel = 2 | 3;
+
+interface AdminRecordViewSectionHeadingProps {
+  children: ReactNode;
+  level?: AdminRecordViewHeadingLevel;
+  compact?: boolean;
+  subdued?: boolean;
+  className?: string;
+}
+
+/** Accent bar heading for admin record view panels (distinct from field labels). */
+export function AdminRecordViewSectionHeading({
+  children,
+  level = 2,
+  compact,
+  subdued,
+  className,
+}: AdminRecordViewSectionHeadingProps) {
+  const HeadingTag = level === 3 ? "h3" : "h2";
+
+  return (
+    <HeadingTag
+      className={cn(
+        "admin-record-view-section-heading",
+        compact && "admin-record-view-section-heading--compact",
+        subdued && "admin-record-view-section-heading--subdued",
+        className
+      )}
+    >
+      {children}
+    </HeadingTag>
+  );
+}
+
+interface AdminRecordViewSectionHeaderProps {
+  title: string;
+  level?: AdminRecordViewHeadingLevel;
+  compact?: boolean;
+  /** Secondary header inside the same panel (e.g. descriptions below overview). */
+  nested?: boolean;
+  className?: string;
+  children?: ReactNode;
+}
+
+export function AdminRecordViewSectionHeader({
+  title,
+  level = 2,
+  compact,
+  nested,
+  className,
+  children,
+}: AdminRecordViewSectionHeaderProps) {
+  return (
+    <header
+      className={cn(
+        "admin-record-view-section-head",
+        nested && "admin-record-view-section-head--nested",
+        children == null && "admin-record-view-section-head--solo",
+        className
+      )}
+    >
+      <AdminRecordViewSectionHeading level={level} compact={compact}>
+        {title}
+      </AdminRecordViewSectionHeading>
+      {children}
+    </header>
+  );
+}
+
+interface AdminRecordViewSectionProps {
+  title: string;
+  level?: AdminRecordViewHeadingLevel;
+  compact?: boolean;
+  headerTrailing?: ReactNode;
+  className?: string;
+  children: ReactNode;
+  "aria-label"?: string;
+}
+
+/** Bordered view block with a shared section header (e.g. image / photo above a field grid). */
+export function AdminRecordViewSection({
+  title,
+  level = 2,
+  compact,
+  headerTrailing,
+  className,
+  children,
+  "aria-label": ariaLabel,
+}: AdminRecordViewSectionProps) {
+  return (
+    <section className={cn("admin-record-view-section", className)} aria-label={ariaLabel}>
+      <AdminRecordViewSectionHeader title={title} level={level} compact={compact}>
+        {headerTrailing}
+      </AdminRecordViewSectionHeader>
+      {children}
+    </section>
+  );
+}
+
+export function AdminRecordViewSectionMeta({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <span className={cn("admin-record-view-section-meta", className)}>{children}</span>;
+}

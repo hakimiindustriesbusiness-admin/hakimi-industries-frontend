@@ -1,0 +1,1 @@
+export const PRODUCT_VARIANTS_MODULE = "product-variants" as const;

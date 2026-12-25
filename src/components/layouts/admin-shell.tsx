@@ -28,6 +28,7 @@ export function AdminShell({ children, headerTitle }: AdminShellProps) {
         onMobileOpenChange={setMobileNavOpen}
         collapsed={sidebarCollapsed}
         onToggleCollapsed={handleRailToggle}
+        onExpand={() => setSidebarCollapsed(false)}
       />
 
       <div className="admin-app-main-column flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

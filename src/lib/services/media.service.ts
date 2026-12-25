@@ -31,7 +31,10 @@ function normalizeUploadData(data: unknown): StoredMediaObject {
   }
 
   const rawUrl = readStringField(record, "url", "objectURL", "objectUrl");
-  const url = resolveMediaDisplayUrl({ key, url: rawUrl });
+  const url =
+    rawUrl && /^https?:\/\//i.test(rawUrl)
+      ? rawUrl
+      : resolveMediaDisplayUrl({ key, url: rawUrl });
   return { key, url };
 }
 

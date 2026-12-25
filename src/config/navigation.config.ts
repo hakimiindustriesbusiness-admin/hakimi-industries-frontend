@@ -1,6 +1,18 @@
 import type { IconType } from "react-icons";
-import { HiOutlineSquares2X2, HiOutlineUserGroup, HiOutlineUser, HiOutlineShieldCheck } from "react-icons/hi2";
+import {
+  HiOutlineClipboardDocumentList,
+  HiOutlineCube,
+  HiOutlineRectangleStack,
+  HiOutlineShieldCheck,
+  HiOutlineShoppingBag,
+  HiOutlineSquares2X2,
+  HiOutlineSwatch,
+  HiOutlineTag,
+  HiOutlineUser,
+  HiOutlineUserGroup,
+} from "react-icons/hi2";
 import { adminRoutes } from "@/config/admin-routes.config";
+import { isAdminProductCatalogPath } from "@/lib/navigation/is-active-path";
 
 export interface AdminNavItem {
   id: string;
@@ -10,6 +22,8 @@ export interface AdminNavItem {
   children?: AdminNavItem[];
   /** Future: permission keys from backend */
   permission?: string;
+  /** When set, overrides default prefix matching for the active nav state. */
+  isActive?: (pathname: string) => boolean;
 }
 
 export const adminNavigation: AdminNavItem[] = [
@@ -41,6 +55,44 @@ export const adminNavigation: AdminNavItem[] = [
         label: "My Profile",
         href: adminRoutes.myProfile,
         icon: HiOutlineUser,
+      },
+    ],
+  },
+  {
+    id: "products",
+    label: "Products",
+    icon: HiOutlineCube,
+    children: [
+      {
+        id: "categories",
+        label: "Categories",
+        href: adminRoutes.productsCategories,
+        icon: HiOutlineTag,
+      },
+      {
+        id: "sub-categories",
+        label: "Sub categories",
+        href: adminRoutes.productsSubCategories,
+        icon: HiOutlineRectangleStack,
+      },
+      {
+        id: "products-list",
+        label: "Products",
+        href: adminRoutes.products,
+        icon: HiOutlineShoppingBag,
+        isActive: isAdminProductCatalogPath,
+      },
+      {
+        id: "product-specifications",
+        label: "Product specifications",
+        href: adminRoutes.productsSpecifications,
+        icon: HiOutlineClipboardDocumentList,
+      },
+      {
+        id: "product-variants",
+        label: "Product variants",
+        href: adminRoutes.productsVariants,
+        icon: HiOutlineSwatch,
       },
     ],
   },

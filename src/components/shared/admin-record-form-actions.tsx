@@ -10,6 +10,7 @@ interface AdminRecordFormActionsProps {
   cancelHref: string;
   submitLabel?: string;
   isLoading?: boolean;
+  submitDisabled?: boolean;
   formId: string;
 }
 
@@ -17,6 +18,7 @@ export function AdminRecordFormActions({
   cancelHref,
   submitLabel = "Save",
   isLoading = false,
+  submitDisabled = false,
   formId,
 }: AdminRecordFormActionsProps) {
   return (
@@ -24,7 +26,12 @@ export function AdminRecordFormActions({
       <Link href={cancelHref} className="admin-btn admin-record-form-cancel">
         Cancel
       </Link>
-      <AdminListPrimaryAction type="submit" form={formId} isLoading={isLoading}>
+      <AdminListPrimaryAction
+        type="submit"
+        form={formId}
+        isLoading={isLoading}
+        disabled={submitDisabled || isLoading}
+      >
         {submitLabel}
       </AdminListPrimaryAction>
     </div>

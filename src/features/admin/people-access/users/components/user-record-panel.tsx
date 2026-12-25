@@ -11,6 +11,8 @@ import {
   AdminRecordFormGrid,
   AdminRecordPage,
   AdminRecordPanel,
+  AdminRecordViewSection,
+  AdminRecordViewSectionHeader,
 } from "@/components/shared/admin-record-page";
 import {
   AdminRecordEditLinkAction,
@@ -18,9 +20,10 @@ import {
   useAdminRecordAfterSave,
 } from "@/components/shared/admin-record-form-actions";
 import { adminRoutes } from "@/config/admin-routes.config";
+import { AdminActiveStatusSwitch } from "@/components/shared/admin-active-status-switch";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { AdminSelect } from "@/components/shared/admin-select";
 import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -132,6 +135,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
       phoneCountryCode: DEFAULT_PHONE_COUNTRY_CODE,
       phoneNumber: "",
       profileImage: null,
+      isActive: true,
     },
   });
 
@@ -146,6 +150,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
         phoneCountryCode: phone.countryCode,
         phoneNumber: phone.nationalNumber,
         profileImage: user.profileImage ?? null,
+        isActive: user.isActive ?? true,
       });
     }
   }, [mode, user, editForm]);
@@ -214,8 +219,18 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
   };
 
   const updateMutation = useMutation({
-    mutationFn: ({ values }: { values: AdminEditUserFormValues; revokeSessions: boolean }) =>
-      usersService.update(user!._id, buildEditUpdateBody(values)),
+    mutationFn: async ({
+      values,
+    }: {
+      values: AdminEditUserFormValues;
+      revokeSessions: boolean;
+    }) => {
+      const response = await usersService.update(user!._id, buildEditUpdateBody(values));
+      if (values.isActive !== user!.isActive) {
+        await usersService.setStatus(user!._id, values.isActive);
+      }
+      return response;
+    },
     onSuccess: (_response, variables) => {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
       void queryClient.invalidateQueries({ queryKey: ["users", userId] });
@@ -292,10 +307,14 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
 
       {isView && user && (
         <AdminRecordPanel>
-          <section className="admin-record-profile-section" aria-label="Profile photo">
-            <h2 className="admin-record-profile-section-title">Profile photo</h2>
+          <AdminRecordViewSection
+            className="admin-record-view-section--media"
+            title="Profile photo"
+            aria-label="Profile photo"
+          >
             <AdminProfilePhoto profileImage={user.profileImage} emptyLabel="No photo on file" />
-          </section>
+          </AdminRecordViewSection>
+          <AdminRecordViewSectionHeader title="User details" />
           <AdminRecordFieldGrid className="admin-record-field-grid--view">
             <AdminRecordField label="First name" value={user.firstName} />
             <AdminRecordField label="Last name" value={user.lastName} />
@@ -363,17 +382,12 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
                 required
               />
               <FormField label="Role" error={createForm.formState.errors.roleId?.message} required>
-                <Select
+                <AdminSelect
                   {...createForm.register("roleId")}
+                  placeholder="Select role"
+                  options={roleOptions}
                   hasError={!!createForm.formState.errors.roleId}
-                >
-                  <option value="">Select role</option>
-                  {roleOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </Select>
+                />
               </FormField>
               <FormField
                 className="admin-record-form-span-full"
@@ -450,17 +464,20 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
                 />
               </FormField>
               <FormField label="Role" error={editForm.formState.errors.roleId?.message} required>
-                <Select
+                <AdminSelect
                   {...editForm.register("roleId")}
+                  placeholder="Select role"
+                  options={roleOptions}
                   hasError={!!editForm.formState.errors.roleId}
-                >
-                  <option value="">Select role</option>
-                  {roleOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </Select>
+                />
+              </FormField>
+              <FormField label="Status" error={editForm.formState.errors.isActive?.message}>
+                <AdminActiveStatusSwitch
+                  checked={editForm.watch("isActive")}
+                  onCheckedChange={(checked) =>
+                    editForm.setValue("isActive", checked, { shouldDirty: true })
+                  }
+                />
               </FormField>
               <FormField
                 className="admin-record-form-span-full"

@@ -1,0 +1,6 @@
+import { redirect } from "next/navigation";
+import { adminRoutes } from "@/config/admin-routes.config";
+
+export default function LegacyNewProductCatalogPage() {
+  redirect(adminRoutes.productNew);
+}

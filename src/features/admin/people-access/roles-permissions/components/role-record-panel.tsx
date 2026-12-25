@@ -7,6 +7,7 @@ import {
   AdminRecordFieldGrid,
   AdminRecordPage,
   AdminRecordPanel,
+  AdminRecordViewSectionHeader,
 } from "@/components/shared/admin-record-page";
 import {
   AdminRecordEditLinkAction,
@@ -137,6 +138,7 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
 
       {isView && role && (
         <AdminRecordPanel className="admin-role-view">
+          <AdminRecordViewSectionHeader title="Role details" />
           <AdminRecordFieldGrid className="admin-record-field-grid--view">
             <AdminRecordField label="Name" value={role.name} />
             <AdminRecordField label="Slug" value={role.slug} />
@@ -179,7 +181,7 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
 
           {!role.isAllModuleAccessible && (
             <div className="admin-role-view-permissions">
-              <h3 className="admin-role-view-permissions-title">Permissions by module</h3>
+              <AdminRecordViewSectionHeader title="Permissions by module" nested />
               <PermissionsPreview permissions={(role.permissions ?? []) as ModulePermissionEntry[]} />
             </div>
           )}

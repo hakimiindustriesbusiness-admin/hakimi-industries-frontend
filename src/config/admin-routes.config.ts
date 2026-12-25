@@ -1,5 +1,31 @@
 export const adminRoutes = {
   overview: "/admin/overview",
+  productsCategories: "/admin/products/categories",
+  productCategoryNew: "/admin/products/categories/new",
+  productCategoryView: (categoryId: string) => `/admin/products/categories/${categoryId}`,
+  productCategoryEdit: (categoryId: string) =>
+    `/admin/products/categories/${categoryId}?mode=edit`,
+  productsSubCategories: "/admin/products/sub-categories",
+  productSubCategoryNew: "/admin/products/sub-categories/new",
+  productSubCategoryView: (categoryId: string) => `/admin/products/sub-categories/${categoryId}`,
+  productSubCategoryEdit: (categoryId: string) =>
+    `/admin/products/sub-categories/${categoryId}?mode=edit`,
+  products: "/admin/products",
+  productNew: "/admin/products/new",
+  productView: (productId: string) => `/admin/products/${productId}`,
+  productEdit: (productId: string) => `/admin/products/${productId}?mode=edit`,
+  productsVariants: "/admin/products/variants",
+  productVariantNew: "/admin/products/variants/new",
+  productVariantView: (productId: string, variantId: string) =>
+    `/admin/products/variants/${variantId}?productId=${encodeURIComponent(productId)}`,
+  productVariantEdit: (productId: string, variantId: string) =>
+    `/admin/products/variants/${variantId}?productId=${encodeURIComponent(productId)}&mode=edit`,
+  productsSpecifications: "/admin/products/specifications",
+  productSpecificationNew: "/admin/products/specifications/new",
+  productSpecificationView: (specificationId: string) =>
+    `/admin/products/specifications/${specificationId}`,
+  productSpecificationEdit: (specificationId: string) =>
+    `/admin/products/specifications/${specificationId}?mode=edit`,
   login: "/admin/login",
   changePassword: "/admin/change-password",
   users: "/admin/people-access/users",

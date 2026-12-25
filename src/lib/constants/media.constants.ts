@@ -7,6 +7,8 @@ export const MEDIA_IMAGE_ACCEPT_ATTR = MEDIA_ACCEPTED_IMAGE_TYPES.join(",");
 export const MEDIA_MODULES = {
   users: "users",
   logo: "logo",
+  categories: "categories",
+  products: "products",
 } as const;
 
 export type MediaModule = (typeof MEDIA_MODULES)[keyof typeof MEDIA_MODULES];

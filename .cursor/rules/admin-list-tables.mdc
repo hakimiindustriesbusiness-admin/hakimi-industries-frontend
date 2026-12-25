@@ -1,0 +1,44 @@
+---
+description: Admin resource list tables — use AdminTable + column config
+globs: src/features/admin/**/*directory*.tsx,src/features/admin/**/*panel*.tsx,src/components/shared/admin-table*.tsx,src/features/admin/**/*.table-columns.*
+alwaysApply: false
+---
+
+# Admin list tables
+
+Do **not** hand-build `<Table variant="admin">` markup in resource lists. Use the shared **`AdminTable`** from `@/components/shared/admin-table`.
+
+## Pattern
+
+1. Define columns in a sibling `*.table-columns.ts` / `*.table-columns.tsx` as `AdminTableColumn<Row>[]` (JSON-like config: `type`, `header`, `colClass`, `getValue`, etc.).
+2. In the directory/panel, only pass data and row actions:
+
+```tsx
+<AdminTable
+  rows={rows}
+  rowKey={(row) => row._id}
+  columns={MY_TABLE_COLUMNS}
+  tableClassName="admin-table--my-entity"
+  timestamps={adminDefaultTimestamps()}
+  actions={{ actionCount: 3 | 4, render: (row) => (…icon buttons…) }}
+/>
+```
+
+## Built into AdminTable (change once for all lists)
+
+- **Created** / **Updated** columns and formatting
+- Actions column width (`actionCount` 3 or 4) and sticky Actions on web (≥640px)
+- Column types: `text`, `centerText`, `count`, `noOf`, `sortOrder`, `status`, `custom`
+
+## Column placement
+
+- Default columns render **before** Created/Updated.
+- Use `placement: "afterTimestamps"` when a column must sit after dates (e.g. specifications **Status**).
+
+## Exceptions
+
+- Permissions matrix tables (`admin-permissions-matrix-table`) keep bespoke markup.
+
+## Table width
+
+Bump `min-width` on the table’s `admin-table--*` class in `admin.css` when adding columns (~10.5rem per datetime column).

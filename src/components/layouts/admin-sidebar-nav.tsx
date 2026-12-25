@@ -21,7 +21,7 @@ function NavLink({
   onNavigate?: () => void;
 }) {
   if (!item.href) return null;
-  const active = isActivePath(pathname, item.href);
+  const active = item.isActive?.(pathname) ?? isActivePath(pathname, item.href);
   const Icon = item.icon;
 
   return (
@@ -56,31 +56,36 @@ function NavGroup({
   pathname,
   collapsed,
   onNavigate,
+  onRequestExpand,
 }: {
   item: AdminNavItem;
   pathname: string;
   collapsed: boolean;
   onNavigate?: () => void;
+  onRequestExpand?: () => void;
 }) {
-  const childActive = item.children?.some((c) => isActivePath(pathname, c.href));
+  const childActive = item.children?.some(
+    (c) => c.isActive?.(pathname) ?? isActivePath(pathname, c.href)
+  );
   const [expanded, setExpanded] = useState(true);
   const isOpen = expanded || Boolean(childActive);
   const Icon = item.icon;
 
   if (collapsed) {
     return (
-      <div
-        className="admin-sidebar-nav-section admin-sidebar-nav-section--collapsed"
-        title={item.label}
-      >
-        <div
+      <div className="admin-sidebar-nav-section admin-sidebar-nav-section--collapsed">
+        <button
+          type="button"
+          title={`${item.label} (expand sidebar for submenu)`}
+          aria-label={`${item.label}, expand sidebar to show submenu`}
+          onClick={onRequestExpand}
           className={cn(
-            "admin-sidebar-nav-link admin-sidebar-nav-link--primary admin-sidebar-nav-link--icon-only admin-sidebar-nav-link--section flex items-center justify-center rounded-[var(--radius-md)]",
+            "admin-sidebar-nav-link admin-sidebar-nav-link--primary admin-sidebar-nav-link--icon-only admin-sidebar-nav-link--section flex w-full items-center justify-center rounded-[var(--radius-md)]",
             childActive && "admin-sidebar-nav-link--active"
           )}
         >
           {Icon && <Icon className="admin-sidebar-nav-icon shrink-0" aria-hidden />}
-        </div>
+        </button>
       </div>
     );
   }
@@ -136,31 +141,38 @@ export interface AdminSidebarNavProps {
   pathname: string;
   collapsed: boolean;
   onNavigate?: () => void;
+  onRequestExpand?: () => void;
 }
 
-export function AdminSidebarNav({ pathname, collapsed, onNavigate }: AdminSidebarNavProps) {
+export function AdminSidebarNav({
+  pathname,
+  collapsed,
+  onNavigate,
+  onRequestExpand,
+}: AdminSidebarNavProps) {
   return (
     <nav className="admin-sidebar-nav flex-1 overflow-y-auto overflow-x-hidden">
       <div className="admin-sidebar-nav-list">
-        {adminNavigation.map((item) =>
-          item.children ? (
-            <NavGroup
-              key={item.id}
-              item={item}
-              pathname={pathname}
-              collapsed={collapsed}
-              onNavigate={onNavigate}
-            />
-          ) : (
-            <NavLink
-              key={item.id}
-              item={item}
-              pathname={pathname}
-              collapsed={collapsed}
-              onNavigate={onNavigate}
-            />
-          )
-        )}
+        {adminNavigation.map((item) => (
+          <div key={item.id} className="admin-sidebar-nav-root">
+            {item.children ? (
+              <NavGroup
+                item={item}
+                pathname={pathname}
+                collapsed={collapsed}
+                onNavigate={onNavigate}
+                onRequestExpand={onRequestExpand}
+              />
+            ) : (
+              <NavLink
+                item={item}
+                pathname={pathname}
+                collapsed={collapsed}
+                onNavigate={onNavigate}
+              />
+            )}
+          </div>
+        ))}
       </div>
     </nav>
   );

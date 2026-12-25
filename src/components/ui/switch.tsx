@@ -22,7 +22,7 @@ export function Switch({ checked, onCheckedChange, disabled, id, label }: Switch
       onClick={() => onCheckedChange(!checked)}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition",
-        checked ? "bg-[var(--brand-secondary)]" : "bg-[var(--admin-border)]",
+        checked ? "bg-[var(--brand-secondary)]" : "bg-[var(--brand-primary)]",
         disabled && "cursor-not-allowed opacity-50"
       )}
     >

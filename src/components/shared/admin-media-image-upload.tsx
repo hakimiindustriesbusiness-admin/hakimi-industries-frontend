@@ -8,7 +8,11 @@ import {
   PROFILE_IMAGE_ACCEPTED_TYPES,
   PROFILE_IMAGE_MAX_MB,
 } from "@/lib/constants/profile-image.constants";
-import type { MediaModule } from "@/lib/constants/media.constants";
+import {
+  MEDIA_MAX_MB,
+  MEDIA_MODULES,
+  type MediaModule,
+} from "@/lib/constants/media.constants";
 import { replaceMediaUpload, mediaService } from "@/lib/services/media.service";
 import { ApiError } from "@/lib/api/api-error";
 import type { StoredMediaObject } from "@/types/media.types";
@@ -64,6 +68,17 @@ function formatMegabytes(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+function defaultMaxSizeMbForModule(module: MediaModule): number {
+  if (
+    module === MEDIA_MODULES.categories ||
+    module === MEDIA_MODULES.products ||
+    module === MEDIA_MODULES.logo
+  ) {
+    return MEDIA_MAX_MB;
+  }
+  return PROFILE_IMAGE_MAX_MB;
+}
+
 export function AdminMediaImageUpload({
   module,
   value = null,
@@ -77,9 +92,10 @@ export function AdminMediaImageUpload({
   error,
   hasError = false,
   showExternalError = true,
-  maxSizeMb = PROFILE_IMAGE_MAX_MB,
+  maxSizeMb,
   previewSize = "default",
 }: AdminMediaImageUploadProps) {
+  const resolvedMaxSizeMb = maxSizeMb ?? defaultMaxSizeMbForModule(module);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -130,9 +146,9 @@ export function AdminMediaImageUpload({
       return;
     }
 
-    const maxBytes = maxSizeMb * 1024 * 1024;
+    const maxBytes = resolvedMaxSizeMb * 1024 * 1024;
     if (file.size > maxBytes) {
-      setLocalError(`Image must be ${maxSizeMb} MB or smaller.`);
+      setLocalError(`Image must be ${resolvedMaxSizeMb} MB or smaller.`);
       return;
     }
     if (!(PROFILE_IMAGE_ACCEPTED_TYPES as readonly string[]).includes(file.type)) {
@@ -277,7 +293,7 @@ export function AdminMediaImageUpload({
 
           <ul className="admin-media-upload-specs" aria-label="Image requirements">
             <li>JPG, PNG, WebP</li>
-            <li>Max {maxSizeMb} MB</li>
+            <li>Max {resolvedMaxSizeMb} MB</li>
           </ul>
 
           {displayName ? (

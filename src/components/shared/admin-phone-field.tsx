@@ -15,6 +15,7 @@ import {
   PHONE_COUNTRY_CODE_OPTIONS,
 } from "@/lib/constants/phone-country-codes.constants";
 import { cn } from "@/lib/utils/cn";
+import { AdminDropdownSelect } from "@/components/shared/admin-dropdown";
 
 export interface AdminPhoneInputProps {
   countryCode: string;
@@ -53,20 +54,16 @@ export const AdminPhoneInput = forwardRef<HTMLInputElement, AdminPhoneInputProps
           className
         )}
       >
-        <select
+        <AdminDropdownSelect
           name={countryCodeName}
-          className="admin-phone-field__code"
+          className="admin-dropdown--compact admin-phone-field__code-dropdown"
+          options={PHONE_COUNTRY_CODE_OPTIONS}
           value={countryCode}
-          onChange={(e) => onCountryCodeChange(e.target.value)}
+          onChange={(event) => onCountryCodeChange(event.target.value)}
           disabled={disabled}
           aria-label="Country code"
-        >
-          {PHONE_COUNTRY_CODE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          hasError={hasError}
+        />
         <input
           ref={ref}
           name={nationalNumberName}

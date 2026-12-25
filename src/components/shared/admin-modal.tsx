@@ -3,7 +3,7 @@
 import { useId, type ChangeEvent, type ReactNode } from "react";
 import { Dialog, type DialogProps } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { AdminSelect } from "@/components/shared/admin-select";
 import { cn } from "@/lib/utils/cn";
 
 /** Admin-themed modal shell (portal + theme tokens). Re-export of `Dialog` for app-wide use. */
@@ -14,7 +14,7 @@ export function AdminModal(props: DialogProps) {
 export type AdminModalSize = DialogProps["size"];
 
 interface AdminModalFooterProps {
-  onCancel: () => void;
+  onCancel?: () => void;
   onConfirm: () => void;
   cancelLabel?: string;
   confirmLabel?: string;
@@ -36,9 +36,11 @@ export function AdminModalFooter({
 }: AdminModalFooterProps) {
   return (
     <div className={cn("admin-modal-footer-actions", className)}>
-      <Button variant="outline" className="admin-modal-footer-btn" onClick={onCancel}>
-        {cancelLabel}
-      </Button>
+      {onCancel ? (
+        <Button variant="outline" className="admin-modal-footer-btn" onClick={onCancel}>
+          {cancelLabel}
+        </Button>
+      ) : null}
       <Button
         variant={confirmVariant}
         className={cn("admin-modal-footer-btn", confirmVariant === "primary" && "admin-list-primary-action")}
@@ -78,7 +80,7 @@ export interface AdminModalFilterOption<T extends string = string> {
   label: string;
 }
 
-/** Filter field select — native `<select>` for reliable behavior inside modals. */
+/** Filter field select — same `AdminSelect` styling as record forms. */
 export function AdminModalFilterSelect<T extends string>({
   label,
   value,
@@ -103,18 +105,7 @@ export function AdminModalFilterSelect<T extends string>({
       <label htmlFor={fieldId} className="admin-modal-filter-label">
         {label}
       </label>
-      <Select
-        id={fieldId}
-        className="admin-modal-filter-native-select"
-        value={value}
-        onChange={handleChange}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </Select>
+      <AdminSelect id={fieldId} options={options} value={value} onChange={handleChange} />
     </div>
   );
 }
@@ -123,8 +114,10 @@ interface AdminFiltersModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onApply: () => void;
+  onReset: () => void;
   title?: string;
   confirmLabel?: string;
+  resetLabel?: string;
   headerIcon?: ReactNode;
   children: ReactNode;
 }
@@ -206,13 +199,15 @@ export function AdminConfirmModal({
   );
 }
 
-/** Filter modal shell (title, apply/cancel, themed body) — use with `AdminModalFilterSelect`. */
+/** Filter modal shell (title, reset/apply, themed body). */
 export function AdminFiltersModal({
   open,
   onOpenChange,
   onApply,
+  onReset,
   title = "Filters",
   confirmLabel = "Apply",
+  resetLabel = "Reset",
   headerIcon,
   children,
 }: AdminFiltersModalProps) {
@@ -226,7 +221,8 @@ export function AdminFiltersModal({
       headerIcon={headerIcon}
       footer={
         <AdminModalFooter
-          onCancel={() => onOpenChange(false)}
+          onCancel={onReset}
+          cancelLabel={resetLabel}
           onConfirm={onApply}
           confirmLabel={confirmLabel}
         />

@@ -18,16 +18,42 @@ export function buildMediaPublicUrl(objectKey: string): string {
   return objectKey;
 }
 
+function isRemoteObjectStorageUrl(url: string): boolean {
+  return (
+    /\.amazonaws\.com(\/|$)/i.test(url) ||
+    /\.cloudfront\.net(\/|$)/i.test(url)
+  );
+}
+
 export function resolveMediaDisplayUrl(media: { key: string; url?: string | null }): string {
   const rawUrl = media.url?.trim();
+  const key = media.key?.trim();
+  const publicBase = mediaPublicBaseUrl();
+
+  if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+    if (isRemoteObjectStorageUrl(rawUrl)) {
+      return rawUrl;
+    }
+    if (publicBase && rawUrl.startsWith(publicBase)) {
+      return rawUrl;
+    }
+    if (!publicBase) {
+      return rawUrl;
+    }
+  }
+
+  if (key && publicBase) {
+    return buildMediaPublicUrl(key);
+  }
+
   if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
     return rawUrl;
   }
   if (rawUrl?.startsWith("/")) {
     return rawUrl;
   }
-  if (media.key) {
-    return buildMediaPublicUrl(media.key);
+  if (key) {
+    return buildMediaPublicUrl(key);
   }
   return rawUrl ?? "";
 }

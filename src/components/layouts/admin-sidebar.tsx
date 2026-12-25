@@ -11,6 +11,7 @@ interface AdminSidebarProps {
   onMobileOpenChange: (open: boolean) => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  onExpand: () => void;
 }
 
 export function AdminSidebar({
@@ -18,6 +19,7 @@ export function AdminSidebar({
   onMobileOpenChange,
   collapsed,
   onToggleCollapsed,
+  onExpand,
 }: AdminSidebarProps) {
   const pathname = usePathname();
   useLockBodyScroll(mobileOpen);
@@ -35,6 +37,7 @@ export function AdminSidebar({
             variant="desktop"
             pathname={pathname}
             collapsed={collapsed}
+            onRequestExpand={onExpand}
           />
         </aside>
         <button
