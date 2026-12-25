@@ -37,4 +37,7 @@ export const adminRoutes = {
   roleNew: "/admin/people-access/roles-permissions/new",
   roleView: (roleId: string) => `/admin/people-access/roles-permissions/${roleId}`,
   roleEdit: (roleId: string) => `/admin/people-access/roles-permissions/${roleId}?mode=edit`,
+  salesProductPackaging: "/admin/sales/product-packaging",
+  salesEnquiries: "/admin/sales/enquiries",
+  salesQuotations: "/admin/sales/quotations",
 } as const;

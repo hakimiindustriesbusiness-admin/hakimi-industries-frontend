@@ -1,7 +1,11 @@
 import type { IconType } from "react-icons";
 import {
+  HiOutlineArchiveBox,
   HiOutlineClipboardDocumentList,
   HiOutlineCube,
+  HiOutlineCurrencyDollar,
+  HiOutlineDocumentText,
+  HiOutlineInbox,
   HiOutlineRectangleStack,
   HiOutlineShieldCheck,
   HiOutlineShoppingBag,
@@ -93,6 +97,31 @@ export const adminNavigation: AdminNavItem[] = [
         label: "Product variants",
         href: adminRoutes.productsVariants,
         icon: HiOutlineSwatch,
+      },
+    ],
+  },
+  {
+    id: "sales-management",
+    label: "Sales Management",
+    icon: HiOutlineCurrencyDollar,
+    children: [
+      {
+        id: "product-packaging",
+        label: "Product Packaging",
+        href: adminRoutes.salesProductPackaging,
+        icon: HiOutlineArchiveBox,
+      },
+      {
+        id: "enquiries",
+        label: "Enquiries",
+        href: adminRoutes.salesEnquiries,
+        icon: HiOutlineInbox,
+      },
+      {
+        id: "quotations",
+        label: "Quotations",
+        href: adminRoutes.salesQuotations,
+        icon: HiOutlineDocumentText,
       },
     ],
   },
