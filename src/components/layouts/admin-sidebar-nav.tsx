@@ -1,11 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HiOutlineChevronDown } from "react-icons/hi2";
 import { adminNavigation, type AdminNavItem } from "@/config/navigation.config";
 import { isActivePath } from "@/lib/navigation/is-active-path";
 import { cn } from "@/lib/utils/cn";
+
+function navGroupHasActiveChild(item: AdminNavItem, pathname: string): boolean {
+  return (
+    item.children?.some(
+      (child) => child.isActive?.(pathname) ?? isActivePath(pathname, child.href)
+    ) ?? false
+  );
+}
+
+function getActiveNavGroupId(pathname: string): string | null {
+  for (const item of adminNavigation) {
+    if (item.children && navGroupHasActiveChild(item, pathname)) {
+      return item.id;
+    }
+  }
+  return null;
+}
 
 function NavLink({
   item,
@@ -55,20 +72,20 @@ function NavGroup({
   item,
   pathname,
   collapsed,
+  isOpen,
+  onToggle,
   onNavigate,
   onRequestExpand,
 }: {
   item: AdminNavItem;
   pathname: string;
   collapsed: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
   onNavigate?: () => void;
   onRequestExpand?: () => void;
 }) {
-  const childActive = item.children?.some(
-    (c) => c.isActive?.(pathname) ?? isActivePath(pathname, c.href)
-  );
-  const [expanded, setExpanded] = useState(true);
-  const isOpen = expanded || Boolean(childActive);
+  const childActive = navGroupHasActiveChild(item, pathname);
   const Icon = item.icon;
 
   if (collapsed) {
@@ -94,11 +111,7 @@ function NavGroup({
     <div className="admin-sidebar-nav-section">
       <button
         type="button"
-        onClick={() => {
-          if (!childActive) {
-            setExpanded((value) => !value);
-          }
-        }}
+        onClick={onToggle}
         className={cn(
           "admin-sidebar-nav-group-trigger",
           childActive && "admin-sidebar-nav-group-trigger--child-active"
@@ -150,6 +163,14 @@ export function AdminSidebarNav({
   onNavigate,
   onRequestExpand,
 }: AdminSidebarNavProps) {
+  const [expandedGroupId, setExpandedGroupId] = useState<string | null>(() =>
+    getActiveNavGroupId(pathname)
+  );
+
+  useEffect(() => {
+    setExpandedGroupId(getActiveNavGroupId(pathname));
+  }, [pathname]);
+
   return (
     <nav className="admin-sidebar-nav flex-1 overflow-y-auto overflow-x-hidden">
       <div className="admin-sidebar-nav-list">
@@ -160,6 +181,10 @@ export function AdminSidebarNav({
                 item={item}
                 pathname={pathname}
                 collapsed={collapsed}
+                isOpen={expandedGroupId === item.id}
+                onToggle={() =>
+                  setExpandedGroupId((current) => (current === item.id ? null : item.id))
+                }
                 onNavigate={onNavigate}
                 onRequestExpand={onRequestExpand}
               />
