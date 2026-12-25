@@ -2,9 +2,6 @@ import { SalesPlaceholderDirectory } from "@/features/admin/sales/components/sal
 
 export default function ProductPackagingPage() {
   return (
-    <SalesPlaceholderDirectory
-      title="Product Packaging"
-      description="Define packaging options and rules used when preparing sales quotations."
-    />
+    <SalesPlaceholderDirectory title="Product Packaging" />
   );
 }

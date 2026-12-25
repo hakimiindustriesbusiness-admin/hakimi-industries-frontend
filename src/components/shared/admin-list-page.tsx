@@ -21,7 +21,12 @@ export function AdminListPage({
 }: AdminListPageProps) {
   return (
     <div className={cn("admin-list-page", className)}>
-      <header className="admin-list-page-header">
+      <header
+        className={cn(
+          "admin-list-page-header",
+          !description && "admin-list-page-header--title-only"
+        )}
+      >
         <div className="admin-list-page-heading min-w-0">
           <h1 className="admin-list-page-title">{title}</h1>
           {description && <p className="admin-list-page-description">{description}</p>}

@@ -124,11 +124,7 @@ export function MyProfilePanel() {
   const permissions = (role?.permissions ?? []) as ModulePermissionEntry[];
 
   return (
-    <AdminListPage
-      title="My profile"
-      description="Manage your personal details and profile photo."
-      className="admin-profile-page"
-    >
+    <AdminListPage title="My profile" className="admin-profile-page">
       <section className="admin-profile-hero" aria-label="Profile summary">
         <div className="admin-profile-hero-layout">
           <div className="admin-profile-hero-media">

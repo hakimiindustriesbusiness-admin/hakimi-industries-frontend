@@ -46,7 +46,6 @@ export function RolesPermissionsPanel() {
   return (
     <AdminResourceList
       title="Roles & Permissions"
-      description="Define responsibilities and module-level access."
       create={{ label: "Create role", onClick: () => router.push(adminRoutes.roleNew) }}
       isLoading={rolesQuery.isLoading}
       errorMessage={listError}

@@ -149,7 +149,6 @@ export function SubcategoriesDirectory() {
   return (
     <AdminResourceList
       title="Sub categories"
-      description="Manage subcategories under main product categories."
       create={{
         label: "Create subcategory",
         onClick: () =>

@@ -130,7 +130,6 @@ export function CategoriesDirectory() {
   return (
     <AdminResourceList
       title="Categories"
-      description="Manage main product categories, display order, and status."
       create={{
         label: "Create category",
         onClick: () =>

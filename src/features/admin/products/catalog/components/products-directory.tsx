@@ -207,7 +207,6 @@ export function ProductsDirectory() {
   return (
     <AdminResourceList
       title="Products"
-      description="Manage products, media, SEO, and storefront visibility."
       create={{
         label: "Create product",
         onClick: () =>

@@ -295,7 +295,6 @@ export function ProductVariantsDirectory() {
   return (
     <AdminResourceList
       title="Product variants"
-      description="Manage product variants with dynamic specification attributes per subcategory."
       create={{
         label: "Add variant",
         onClick: () => router.push(`${adminRoutes.productVariantNew}?reset=${Date.now()}`),

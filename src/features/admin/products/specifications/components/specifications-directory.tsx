@@ -206,7 +206,6 @@ export function SpecificationsDirectory() {
   return (
     <AdminResourceList
       title="Product Specifications"
-      description="Manage configurable specifications for each product subcategory."
       create={{
         label: "Add specifications",
         onClick: () => router.push(`${adminRoutes.productSpecificationNew}?reset=${Date.now()}`),

@@ -6,12 +6,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 interface SalesPlaceholderDirectoryProps {
   title: string;
-  description: string;
 }
 
-export function SalesPlaceholderDirectory({ title, description }: SalesPlaceholderDirectoryProps) {
+export function SalesPlaceholderDirectory({ title }: SalesPlaceholderDirectoryProps) {
   return (
-    <AdminListPage title={title} description={description}>
+    <AdminListPage title={title}>
       <AdminListTablePanel>
         <EmptyState title="Coming soon" description={`${title} will be available in a future update.`} />
       </AdminListTablePanel>
