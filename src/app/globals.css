@@ -1,6 +1,9 @@
 @import "tailwindcss";
+@source "../components/**/*.{ts,tsx}";
+@source "../app/**/*.{ts,tsx}";
 @import "../styles/themes/admin.css";
 @import "../styles/themes/website.css";
+@import "../styles/website/site-chrome.css";
 
 :root {
   --background: #ffffff;

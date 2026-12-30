@@ -1,17 +1,34 @@
 [data-theme-scope="website"] {
   --brand-primary: #011c38;
   --brand-secondary: #c9983c;
+  --btn-primary-bg: #c9983c;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-gold-top: #d4a24a;
+  --btn-primary-gold-bottom: #b8862f;
+  --website-btn-gold-gradient: linear-gradient(
+    180deg,
+    var(--btn-primary-gold-top) 0%,
+    var(--btn-primary-bg) 55%,
+    var(--btn-primary-gold-bottom) 100%
+  );
 
-  --website-background: #f8fafc;
+  --website-top-bar-height: 2.5rem;
+  --website-nav-band-height: 4.75rem;
+  --website-header-height: calc(var(--website-top-bar-height) + var(--website-nav-band-height));
+  /** Shared horizontal inset for header nav, footer, and page content (80rem columns) */
+  --website-chrome-gutter: 1.25rem;
+
+  --website-navy: #101d35;
+  --website-navy-deep: #0b1629;
+  --website-gold-bar: #c7a45d;
+  --website-gold-accent: #c7a45d;
+  --website-footer-grey: #d0d5dd;
+
+  --website-background: #ffffff;
   --website-surface: #ffffff;
   --website-foreground: #172b45;
   --website-muted: #64748b;
   --website-border: #e2e8f0;
-
-  --website-hero-from: #011c38;
-  --website-hero-to: #0a2d52;
-  --website-hero-accent: #c9983c;
-  --website-section-alt: #f1f5f9;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
@@ -19,25 +36,85 @@
   --radius-xl: 1rem;
 
   --shadow-soft: 0 25px 50px -12px rgb(1 28 56 / 0.12);
-  --shadow-card: 0 12px 40px -16px rgb(1 28 56 / 0.18);
+  --shadow-card: 0 12px 40px -16px rgb(1 28 56 / 0.12);
+  --shadow-dropdown: 0 16px 40px -12px rgb(16 29 53 / 0.22);
+
+  --website-scrollbar-size: 5px;
+  --website-scrollbar-track: rgb(16 29 53 / 0.06);
+  --website-scrollbar-thumb: color-mix(in srgb, var(--website-gold-bar) 72%, var(--website-navy));
+  --website-scrollbar-thumb-hover: var(--website-gold-bar);
 }
 
-[data-theme-scope="website"] .website-grid-pattern {
-  background-image:
-    linear-gradient(rgb(201 152 60 / 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(201 152 60 / 0.08) 1px, transparent 1px);
-  background-size: 48px 48px;
+@media (min-width: 1024px) {
+  [data-theme-scope="website"] {
+    --website-chrome-gutter: 2rem;
+  }
 }
 
-[data-theme-scope="website"] .website-hero-gradient {
-  background:
-    radial-gradient(ellipse 80% 60% at 70% 0%, rgb(201 152 60 / 0.18), transparent 55%),
-  linear-gradient(160deg, var(--website-hero-from) 0%, var(--website-hero-to) 55%, #061425 100%);
+/* Viewport + in-page scrollbars (public site only) */
+html:has([data-theme-scope="website"]) {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, #c7a45d 72%, #101d35) rgb(16 29 53 / 0.06);
 }
 
-[data-theme-scope="website"] .website-gold-rule {
-  height: 3px;
-  width: 4.5rem;
-  background: linear-gradient(90deg, var(--brand-secondary), rgb(201 152 60 / 0.2));
+html:has([data-theme-scope="website"])::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+html:has([data-theme-scope="website"])::-webkit-scrollbar-track {
+  background: rgb(16 29 53 / 0.06);
   border-radius: 999px;
+}
+
+html:has([data-theme-scope="website"])::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, #c7a45d 72%, #101d35);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+html:has([data-theme-scope="website"])::-webkit-scrollbar-thumb:hover {
+  background: #c7a45d;
+}
+
+html:has([data-theme-scope="website"])::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-theme-scope="website"],
+[data-theme-scope="website"] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--website-scrollbar-thumb) var(--website-scrollbar-track);
+}
+
+[data-theme-scope="website"] *::-webkit-scrollbar,
+[data-theme-scope="website"]::-webkit-scrollbar {
+  width: var(--website-scrollbar-size);
+  height: var(--website-scrollbar-size);
+}
+
+[data-theme-scope="website"] *::-webkit-scrollbar-track,
+[data-theme-scope="website"]::-webkit-scrollbar-track {
+  background: var(--website-scrollbar-track);
+  border-radius: 999px;
+}
+
+[data-theme-scope="website"] *::-webkit-scrollbar-thumb,
+[data-theme-scope="website"]::-webkit-scrollbar-thumb {
+  background: var(--website-scrollbar-thumb);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+[data-theme-scope="website"] *::-webkit-scrollbar-thumb:hover,
+[data-theme-scope="website"]::-webkit-scrollbar-thumb:hover {
+  background: var(--website-scrollbar-thumb-hover);
+}
+
+[data-theme-scope="website"] *::-webkit-scrollbar-corner,
+[data-theme-scope="website"]::-webkit-scrollbar-corner {
+  background: transparent;
 }
