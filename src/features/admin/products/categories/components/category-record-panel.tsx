@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { CategorySortOrderStepper } from "@/features/admin/products/categories/components/category-sort-order-stepper";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,6 +49,9 @@ import {
   storedMediaToCategoryImage,
 } from "@/features/admin/products/categories/utils/category.mapper";
 import type { StoredMediaObject } from "@/types/media.types";
+import type { PublicCategoryDetail } from "@/features/admin/products/categories/types/category.types";
+import { useSuggestedSortOrder } from "@/hooks/use-suggested-sort-order";
+import { ADMIN_SORT_ORDER_MIN_ONE } from "@/lib/utils/admin-sort-order.utils";
 import { CategoryTableImage } from "@/features/admin/products/categories/components/category-table-image";
 import { CategoryViewImage } from "@/features/admin/products/categories/components/category-view-image";
 import { ParentCategorySelect } from "@/features/admin/products/categories/components/parent-category-select";
@@ -88,7 +91,7 @@ function imageToFormValue(
 const CREATE_MAIN_DEFAULTS: CreateMainCategoryFormValues = {
   name: "",
   description: "",
-  sortOrder: 0,
+  sortOrder: ADMIN_SORT_ORDER_MIN_ONE,
   image: null,
 };
 
@@ -96,7 +99,7 @@ const CREATE_SUB_DEFAULTS: CreateSubCategoryFormValues = {
   name: "",
   parentId: "",
   description: "",
-  sortOrder: 0,
+  sortOrder: ADMIN_SORT_ORDER_MIN_ONE,
   image: null,
 };
 
@@ -108,7 +111,6 @@ interface CategoryRecordPanelProps {
 
 export function CategoryRecordPanel({ catalog, mode, categoryId }: CategoryRecordPanelProps) {
   const pathname = usePathname();
-  const resetToken = useSearchParams().get("reset");
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const isCreate = mode === "create";
@@ -154,6 +156,51 @@ export function CategoryRecordPanel({ catalog, mode, categoryId }: CategoryRecor
     defaultValues: CREATE_SUB_DEFAULTS,
   });
 
+  const watchedCreateParentId = useWatch({
+    control: createSubForm.control,
+    name: "parentId",
+  });
+
+  const getCategorySortOrder = useCallback((row: PublicCategoryDetail) => row.sortOrder, []);
+
+  const {
+    suggestedSortOrder: suggestedMainSortOrder,
+    isReady: isMainSortOrderReady,
+  } = useSuggestedSortOrder({
+    enabled: isCreate && isMain,
+    listCacheKeyPrefix: ["categories", "main"],
+    getSortOrder: getCategorySortOrder,
+    remoteHighestRow: () =>
+      categoriesService.list({
+        level: "main",
+        page: 1,
+        perPage: 1,
+        sort: "sortOrder",
+        order: "desc",
+      }),
+    remoteQueryKey: ["categories", "main", "sort-order-highest"],
+  });
+
+  const {
+    suggestedSortOrder: suggestedSubSortOrder,
+    isReady: isSubSortOrderReady,
+  } = useSuggestedSortOrder({
+    enabled: isCreate && !isMain && Boolean(watchedCreateParentId),
+    listCacheKeyPrefix: ["categories", "sub"],
+    getSortOrder: getCategorySortOrder,
+    filterRow: (row) => row.parentId === watchedCreateParentId,
+    remoteHighestRow: () =>
+      categoriesService.list({
+        level: "subcategory",
+        parentId: watchedCreateParentId,
+        page: 1,
+        perPage: 1,
+        sort: "sortOrder",
+        order: "desc",
+      }),
+    remoteQueryKey: ["categories", "sub", watchedCreateParentId, "sort-order-highest"],
+  });
+
   const editMainForm = useForm<EditMainCategoryFormValues>({
     ...adminFormValidation,
     resolver: zodResolver(editMainCategoryFormSchema),
@@ -189,7 +236,34 @@ export function CategoryRecordPanel({ catalog, mode, categoryId }: CategoryRecor
     } else {
       createSubForm.reset(CREATE_SUB_DEFAULTS);
     }
-  }, [isCreate, isMain, pathname, resetToken, createMainForm, createSubForm]);
+  }, [isCreate, isMain, pathname, createMainForm, createSubForm]);
+
+  useEffect(() => {
+    if (!isCreate || !isMain || !isMainSortOrderReady || suggestedMainSortOrder === undefined) {
+      return;
+    }
+    createMainForm.setValue("sortOrder", suggestedMainSortOrder, { shouldValidate: true });
+  }, [isCreate, isMain, isMainSortOrderReady, suggestedMainSortOrder, createMainForm]);
+
+  useEffect(() => {
+    if (
+      !isCreate ||
+      isMain ||
+      !watchedCreateParentId ||
+      !isSubSortOrderReady ||
+      suggestedSubSortOrder === undefined
+    ) {
+      return;
+    }
+    createSubForm.setValue("sortOrder", suggestedSubSortOrder, { shouldValidate: true });
+  }, [
+    isCreate,
+    isMain,
+    watchedCreateParentId,
+    isSubSortOrderReady,
+    suggestedSubSortOrder,
+    createSubForm,
+  ]);
 
   useEffect(() => {
     if (mode !== "edit" || !category) {
@@ -244,6 +318,7 @@ export function CategoryRecordPanel({ catalog, mode, categoryId }: CategoryRecor
         name: values.name,
         description: values.description || undefined,
         parentId: isMain ? null : (values as CreateSubCategoryFormValues).parentId,
+        sortOrder: values.sortOrder,
         ...(image ? { image } : {}),
       });
     },
@@ -405,7 +480,7 @@ export function CategoryRecordPanel({ catalog, mode, categoryId }: CategoryRecor
                 error={createMainForm.formState.errors.image?.message as string | undefined}
               >
                 <AdminMediaImageUpload
-                  key={`create-main-image-${pathname}-${resetToken ?? ""}`}
+                  key={`create-main-image-${pathname}`}
                   module={MEDIA_MODULES.categories}
                   value={createMainImage}
                   previewSize="large"
@@ -479,7 +554,7 @@ export function CategoryRecordPanel({ catalog, mode, categoryId }: CategoryRecor
                 error={createSubForm.formState.errors.image?.message as string | undefined}
               >
                 <AdminMediaImageUpload
-                  key={`create-sub-image-${pathname}-${resetToken ?? ""}`}
+                  key={`create-sub-image-${pathname}`}
                   module={MEDIA_MODULES.categories}
                   value={createSubImage}
                   previewSize="large"

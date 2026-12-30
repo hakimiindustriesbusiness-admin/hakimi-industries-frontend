@@ -152,7 +152,7 @@ export function SubcategoriesDirectory() {
       create={{
         label: "Create subcategory",
         onClick: () =>
-          router.push(`${adminRoutes.productSubCategoryNew}?reset=${Date.now()}`),
+          router.push(adminRoutes.productSubCategoryNew),
       }}
       search={{
         placeholder: "Search by name or code",

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { HiOutlinePlus } from "react-icons/hi2";
-import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -59,8 +58,6 @@ interface SpecificationRecordPanelProps {
 }
 
 export function SpecificationRecordPanel({ mode, specificationId }: SpecificationRecordPanelProps) {
-  const searchParams = useSearchParams();
-  const resetToken = searchParams.get("reset");
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const isCreate = mode === "create";
@@ -160,14 +157,14 @@ export function SpecificationRecordPanel({ mode, specificationId }: Specificatio
     existingForSubcategoryQuery.data?.data?.status === "active";
 
   useEffect(() => {
-    if (!isCreate || !resetToken) return;
+    if (!isCreate) return;
     form.reset({
       categoryId: "",
       subcategoryId: "",
       status: "active",
       attributes: [emptySpecificationAttribute(1)],
     });
-  }, [isCreate, resetToken, form]);
+  }, [isCreate, form]);
 
   useEffect(() => {
     if (!specification || isCreate) return;

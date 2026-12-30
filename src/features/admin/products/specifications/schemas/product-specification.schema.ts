@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { adminSortOrderSchemaMinZero } from "@/lib/constants/admin-sort-order.constants";
 import { SPECIFICATION_TYPES_WITH_OPTIONS } from "@/lib/constants/product-specifications.constants";
 import { SPECIFICATION_UI } from "@/lib/constants/specification-ui.constants";
 
@@ -20,7 +21,7 @@ export const specificationAttributeSchema = z
     type: z.enum(["text", "number", "select", "multiselect", "boolean", "textarea"]),
     required: z.boolean(),
     isActive: z.boolean(),
-    sortOrder: z.number().int().min(0).max(9999),
+    sortOrder: adminSortOrderSchemaMinZero,
     placeholder: z.string().max(200).optional(),
     unit: z.string().max(32).optional(),
     minLength: z.number().int().min(0).optional(),

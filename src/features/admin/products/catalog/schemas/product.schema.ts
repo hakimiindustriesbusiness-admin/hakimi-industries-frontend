@@ -1,5 +1,26 @@
 import { z } from "zod";
+import { adminSortOrderSchemaMinZero } from "@/lib/constants/admin-sort-order.constants";
+import {
+  PRODUCT_GST_TYPE_OPTIONS,
+  PRODUCT_GST_VALUE_MAX,
+  PRODUCT_GST_VALUE_MIN,
+} from "@/lib/constants/product-catalog.constants";
 import type { StoredMediaObject } from "@/types/media.types";
+
+const productGstTypeValues = PRODUCT_GST_TYPE_OPTIONS.map((option) => option.value) as [
+  (typeof PRODUCT_GST_TYPE_OPTIONS)[number]["value"],
+  ...(typeof PRODUCT_GST_TYPE_OPTIONS)[number]["value"][],
+];
+
+const productGstFields = {
+  hsnCode: z.string().trim().max(20, "HSN code cannot exceed 20 characters."),
+  gstApplicable: z.boolean(),
+  gstType: z.enum(productGstTypeValues),
+  gstValue: z
+    .number({ message: "Enter a valid GST value." })
+    .min(PRODUCT_GST_VALUE_MIN, `GST value must be at least ${PRODUCT_GST_VALUE_MIN}.`)
+    .max(PRODUCT_GST_VALUE_MAX, `GST value cannot exceed ${PRODUCT_GST_VALUE_MAX}.`),
+};
 
 const mongoIdRegex = /^[a-f\d]{24}$/i;
 
@@ -10,11 +31,7 @@ const productImageFormSchema = z.object({
 });
 
 const galleryImageFormSchema = productImageFormSchema.extend({
-  sortOrder: z
-    .number()
-    .int("Sort order must be a whole number.")
-    .min(0, "Sort order cannot be negative.")
-    .max(9999, "Sort order cannot exceed 9999."),
+  sortOrder: adminSortOrderSchemaMinZero,
 });
 
 const productSeoFormSchema = z.object({
@@ -31,13 +48,15 @@ const productSeoFormSchema = z.object({
   metaKeywordsInput: z.string().trim().max(2000, "Keywords are too long."),
 });
 
-const sortOrderSchema = z
-  .number()
-  .int("Sort order must be a whole number.")
-  .min(0, "Sort order cannot be negative.")
-  .max(9999, "Sort order cannot exceed 9999.");
+export const productGstFormDefaults = {
+  hsnCode: "",
+  gstApplicable: true,
+  gstType: "percentage" as const,
+  gstValue: 0,
+};
 
 const sharedProductFields = {
+  ...productGstFields,
   name: z
     .string()
     .trim()
@@ -82,7 +101,7 @@ export const createProductFormSchema = z
 
 export const editProductFormSchema = z.object({
   ...sharedProductFields,
-  sortOrder: sortOrderSchema,
+  sortOrder: adminSortOrderSchemaMinZero,
   status: z.enum(["active", "inactive"]),
 });
 

@@ -8,6 +8,12 @@ const adminCategories = `${API_PREFIX}/admin/categories`;
 const adminProducts = `${API_PREFIX}/admin/products`;
 const adminProductSpecifications = `${API_PREFIX}/admin/product-specifications`;
 const adminProductVariants = `${API_PREFIX}/admin/product-variants`;
+const adminProductPackaging = `${API_PREFIX}/admin/product-packaging`;
+const businessCategories = `${API_PREFIX}/business-categories`;
+const businessContacts = `${API_PREFIX}/business-contacts`;
+const enquiries = `${API_PREFIX}/enquiries`;
+const quotations = `${API_PREFIX}/quotations`;
+const companyContents = `${API_PREFIX}/company-contents`;
 
 export const apiEndpoints = {
   health: `${API_PREFIX}/health`,
@@ -67,6 +73,62 @@ export const apiEndpoints = {
       `${adminProductSpecifications}/subcategory/${subcategoryId}`,
     status: (specificationId: string) =>
       `${adminProductSpecifications}/${specificationId}/status`,
+  },
+  productPackaging: {
+    list: adminProductPackaging,
+    create: adminProductPackaging,
+    byId: (packagingId: string) => `${adminProductPackaging}/${packagingId}`,
+    status: (packagingId: string) => `${adminProductPackaging}/${packagingId}/status`,
+    byVariant: (variantId: string) => `${adminProductPackaging}/variant/${variantId}`,
+  },
+  businessCategories: {
+    list: businessCategories,
+    create: businessCategories,
+    active: `${businessCategories}/active`,
+    byId: (categoryId: string) => `${businessCategories}/${categoryId}`,
+    status: (categoryId: string) => `${businessCategories}/${categoryId}/status`,
+  },
+  businessContacts: {
+    list: businessContacts,
+    create: businessContacts,
+    active: `${businessContacts}/active`,
+    byId: (contactId: string) => `${businessContacts}/${contactId}`,
+    status: (contactId: string) => `${businessContacts}/${contactId}/status`,
+  },
+  enquiries: {
+    list: enquiries,
+    create: enquiries,
+    statistics: `${enquiries}/statistics`,
+    byId: (enquiryId: string) => `${enquiries}/${enquiryId}`,
+    purchaseStatus: (enquiryId: string) => `${enquiries}/${enquiryId}/purchase-status`,
+    notes: (enquiryId: string) => `${enquiries}/${enquiryId}/notes`,
+    attachment: (enquiryId: string, attachmentId: string) =>
+      `${enquiries}/${enquiryId}/attachments/${attachmentId}`,
+    byClient: (clientId: string) => `${enquiries}/client/${clientId}`,
+  },
+  quotations: {
+    list: quotations,
+    create: quotations,
+    statistics: `${quotations}/statistics`,
+    byId: (quotationId: string) => `${quotations}/${quotationId}`,
+    status: (quotationId: string) => `${quotations}/${quotationId}/status`,
+    calculate: (quotationId: string) => `${quotations}/${quotationId}/calculate`,
+    generatePdf: (quotationId: string) => `${quotations}/${quotationId}/generate-pdf`,
+    pdf: (quotationId: string) => `${quotations}/${quotationId}/pdf`,
+    pdfVersions: (quotationId: string) => `${quotations}/${quotationId}/pdf-versions`,
+    pdfVersion: (quotationId: string, version: number) =>
+      `${quotations}/${quotationId}/pdf-versions/${version}`,
+    send: (quotationId: string) => `${quotations}/${quotationId}/send`,
+    deliveryHistory: (quotationId: string) => `${quotations}/${quotationId}/delivery-history`,
+  },
+  companyContents: {
+    list: companyContents,
+    create: companyContents,
+    privacyPolicy: `${companyContents}/privacy-policy`,
+    termsByModule: `${companyContents}/terms`,
+    byId: (contentId: string) => `${companyContents}/${contentId}`,
+    status: (contentId: string) => `${companyContents}/${contentId}/status`,
+    default: (contentId: string) => `${companyContents}/${contentId}/default`,
   },
 } as const;
 

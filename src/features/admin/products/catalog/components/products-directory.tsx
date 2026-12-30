@@ -210,7 +210,7 @@ export function ProductsDirectory() {
       create={{
         label: "Create product",
         onClick: () =>
-          router.push(`${adminRoutes.productNew}?reset=${Date.now()}`),
+          router.push(adminRoutes.productNew),
       }}
       search={{
         placeholder: "Search by name, code, or slug",

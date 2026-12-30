@@ -1,3 +1,9 @@
+import {
+  PRODUCT_GST_TYPE_OPTIONS,
+  PRODUCT_GST_VALUE_MAX,
+  PRODUCT_GST_VALUE_MIN,
+  type ProductGstType,
+} from "@/lib/constants/product-catalog.constants";
 import { resolveMediaDisplayUrl } from "@/lib/utils/media-url";
 import type { StoredMediaObject } from "@/types/media.types";
 import type {
@@ -48,6 +54,42 @@ function normalizeGalleryImage(image: unknown): ProductGalleryImage | undefined 
   return { ...base, sortOrder };
 }
 
+const PRODUCT_GST_TYPE_SET = new Set<ProductGstType>(
+  PRODUCT_GST_TYPE_OPTIONS.map((option) => option.value)
+);
+
+function normalizeProductGstType(value: unknown): ProductGstType {
+  if (typeof value === "string" && PRODUCT_GST_TYPE_SET.has(value as ProductGstType)) {
+    return value as ProductGstType;
+  }
+  return "percentage";
+}
+
+function normalizeProductGstValue(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return 0;
+  }
+  return Math.min(PRODUCT_GST_VALUE_MAX, Math.max(PRODUCT_GST_VALUE_MIN, value));
+}
+
+function normalizeHsnCode(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeGstApplicable(value: unknown): boolean {
+  if (value === false) {
+    return false;
+  }
+  if (value === true) {
+    return true;
+  }
+  return true;
+}
+
 function normalizeSeo(seo: unknown): ProductSeo {
   if (seo == null || typeof seo !== "object") {
     return { metaTitle: "", metaDescription: "", metaKeywords: [] };
@@ -89,6 +131,30 @@ export function normalizeProductDetail(raw: AdminProduct): AdminProduct {
     galleryImages,
     seo: normalizeSeo(raw.seo),
     productCode: raw.productCode?.toUpperCase?.() ?? raw.productCode,
+    hsnCode: normalizeHsnCode(raw.hsnCode),
+    gstApplicable:
+      raw.gstApplicable === undefined ? true : normalizeGstApplicable(raw.gstApplicable),
+    gstType: normalizeProductGstType(raw.gstType),
+    gstValue: normalizeProductGstValue(raw.gstValue),
+  };
+}
+
+export function productGstPayloadFromForm(values: {
+  hsnCode?: string;
+  gstApplicable: boolean;
+  gstType: ProductGstType;
+  gstValue: number;
+}): {
+  hsnCode: string | null;
+  gstApplicable: boolean;
+  gstType: ProductGstType;
+  gstValue: number;
+} {
+  return {
+    hsnCode: values.hsnCode?.trim() ? values.hsnCode.trim() : null,
+    gstApplicable: values.gstApplicable,
+    gstType: values.gstType,
+    gstValue: normalizeProductGstValue(values.gstValue),
   };
 }
 
@@ -131,6 +197,10 @@ export function toApiCreateProductBody(payload: CreateProductPayload): CreatePro
     status: payload.status,
     sortOrder: payload.sortOrder,
     isFeatured: payload.isFeatured,
+    hsnCode: payload.hsnCode ?? null,
+    gstApplicable: payload.gstApplicable ?? true,
+    gstType: normalizeProductGstType(payload.gstType),
+    gstValue: normalizeProductGstValue(payload.gstValue),
     seo: normalizeSeoPayload(payload.seo),
   };
 }
@@ -169,6 +239,18 @@ export function toApiUpdateProductBody(payload: UpdateProductPayload): UpdatePro
   }
   if (payload.seo !== undefined) {
     body.seo = normalizeSeoPayload(payload.seo);
+  }
+  if (payload.hsnCode !== undefined) {
+    body.hsnCode = normalizeHsnCode(payload.hsnCode);
+  }
+  if (payload.gstApplicable !== undefined) {
+    body.gstApplicable = payload.gstApplicable;
+  }
+  if (payload.gstType !== undefined) {
+    body.gstType = normalizeProductGstType(payload.gstType);
+  }
+  if (payload.gstValue !== undefined) {
+    body.gstValue = normalizeProductGstValue(payload.gstValue);
   }
   return body;
 }

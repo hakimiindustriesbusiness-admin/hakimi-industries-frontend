@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -46,10 +46,19 @@ import {
   editProductFormSchema,
   formatMetaKeywordsForInput,
   parseMetaKeywordsInput,
+  productGstFormDefaults,
   type CreateProductFormValues,
   type EditProductFormValues,
 } from "@/features/admin/products/catalog/schemas/product.schema";
-import { storedMediaToProductImage } from "@/features/admin/products/catalog/utils/product.mapper";
+import {
+  productGstPayloadFromForm,
+  storedMediaToProductImage,
+} from "@/features/admin/products/catalog/utils/product.mapper";
+import {
+  formatProductGstValue,
+  productGstTypeLabel,
+} from "@/lib/constants/product-catalog.constants";
+import { ProductGstFormFields } from "@/features/admin/products/catalog/components/product-gst-form-fields";
 import type { ProductGalleryImage } from "@/features/admin/products/catalog/types/product.types";
 import { ProductSubcategorySelect } from "@/features/admin/products/catalog/components/product-subcategory-select";
 import { ProductGalleryEditor } from "@/features/admin/products/catalog/components/product-gallery-editor";
@@ -85,6 +94,7 @@ function galleryForApi(items: ProductGalleryImage[]): ProductGalleryImage[] {
 }
 
 const CREATE_DEFAULTS: CreateProductFormValues = {
+  ...productGstFormDefaults,
   name: "",
   categoryId: "",
   subcategoryId: "",
@@ -106,7 +116,6 @@ interface ProductRecordPanelProps {
 
 export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps) {
   const pathname = usePathname();
-  const resetToken = useSearchParams().get("reset");
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const isCreate = mode === "create";
@@ -209,7 +218,7 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
     }
     setHiddenServerThumbnailKeys(new Set());
     createForm.reset(CREATE_DEFAULTS);
-  }, [isCreate, pathname, resetToken, createForm]);
+  }, [isCreate, pathname, createForm]);
 
   useEffect(() => {
     if (mode !== "edit" || !product) {
@@ -235,6 +244,10 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
         metaDescription: product.seo.metaDescription,
         metaKeywordsInput: formatMetaKeywordsForInput(product.seo.metaKeywords),
       },
+      hsnCode: product.hsnCode ?? "",
+      gstApplicable: product.gstApplicable,
+      gstType: product.gstType,
+      gstValue: product.gstValue,
     });
   }, [mode, product, productId, editForm]);
 
@@ -284,6 +297,7 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
         galleryImages: galleryForApi(values.galleryImages),
         isFeatured: false,
         seo: buildSeoPayload(values.seo),
+        ...productGstPayloadFromForm(values),
       });
     },
     onSuccess: () => {
@@ -309,6 +323,7 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
         fullDescription: values.fullDescription,
         sortOrder: values.sortOrder,
         seo: buildSeoPayload(values.seo),
+        ...productGstPayloadFromForm(values),
       };
 
       if (thumbnailDirty && values.thumbnailImage.key) {
@@ -449,6 +464,26 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
                 </p>
               </div>
             </section>
+          </AdminRecordPanel>
+
+          <AdminRecordPanel>
+            <AdminRecordViewSectionHeader title="GST" />
+            <AdminRecordFieldGrid className="admin-record-field-grid--view admin-product-view-fields">
+              <AdminRecordField label="HSN code" value={product.hsnCode?.trim() || "—"} />
+              <AdminRecordField label="GST type" value={productGstTypeLabel(product.gstType)} />
+              <AdminRecordField
+                label="GST value"
+                value={
+                  product.gstApplicable
+                    ? formatProductGstValue(product.gstValue, product.gstType)
+                    : "—"
+                }
+              />
+              <AdminRecordField
+                label="GST applicable"
+                value={product.gstApplicable ? "Yes" : "No"}
+              />
+            </AdminRecordFieldGrid>
           </AdminRecordPanel>
 
           <AdminRecordPanel>
@@ -607,10 +642,13 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
             </AdminRecordFormGrid>
             </ProductFormSection>
 
-            <ProductFormSection
-              title="Media"
-              description="Thumbnail is required. Gallery images are optional."
-            >
+            <ProductFormSection title="GST">
+              <AdminRecordFormGrid>
+                <ProductGstFormFields form={createForm} />
+              </AdminRecordFormGrid>
+            </ProductFormSection>
+
+            <ProductFormSection title="Media">
               <div className="admin-product-media-stack">
                 <div className="admin-product-thumbnail-block">
                   <FormField
@@ -622,7 +660,7 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
                     required
                   >
                     <AdminMediaImageUpload
-                      key={`create-product-thumb-${pathname}-${resetToken ?? ""}`}
+                      key={`create-product-thumb-${pathname}`}
                       className="admin-product-thumbnail-upload"
                       module={MEDIA_MODULES.products}
                       value={thumbnailMediaValue(createThumbnail)}
@@ -812,6 +850,12 @@ export function ProductRecordPanel({ mode, productId }: ProductRecordPanelProps)
                 <Textarea rows={6} {...editForm.register("fullDescription")} maxLength={10000} />
               </FormField>
             </AdminRecordFormGrid>
+            </ProductFormSection>
+
+            <ProductFormSection title="GST">
+              <AdminRecordFormGrid>
+                <ProductGstFormFields form={editForm} />
+              </AdminRecordFormGrid>
             </ProductFormSection>
 
             <ProductFormSection title="Product settings">

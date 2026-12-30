@@ -133,7 +133,7 @@ export function CategoriesDirectory() {
       create={{
         label: "Create category",
         onClick: () =>
-          router.push(`${adminRoutes.productCategoryNew}?reset=${Date.now()}`),
+          router.push(adminRoutes.productCategoryNew),
       }}
       search={{
         placeholder: "Search by name or code",

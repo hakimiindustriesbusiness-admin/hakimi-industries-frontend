@@ -297,7 +297,7 @@ export function ProductVariantsDirectory() {
       title="Product variants"
       create={{
         label: "Add variant",
-        onClick: () => router.push(`${adminRoutes.productVariantNew}?reset=${Date.now()}`),
+        onClick: () => router.push(adminRoutes.productVariantNew),
       }}
       search={{
         placeholder: "Search by variant code, name, or product",

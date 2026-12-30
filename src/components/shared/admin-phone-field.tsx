@@ -27,6 +27,8 @@ export interface AdminPhoneInputProps {
   nationalNumberName?: string;
   disabled?: boolean;
   className?: string;
+  /** When set, shows a fixed dial code (no country dropdown). */
+  fixedCountryCode?: string;
 }
 
 /** Single bordered phone control: country code + number. */
@@ -42,6 +44,7 @@ export const AdminPhoneInput = forwardRef<HTMLInputElement, AdminPhoneInputProps
       nationalNumberName,
       disabled,
       className,
+      fixedCountryCode,
     },
     ref
   ) => {
@@ -54,16 +57,22 @@ export const AdminPhoneInput = forwardRef<HTMLInputElement, AdminPhoneInputProps
           className
         )}
       >
-        <AdminDropdownSelect
-          name={countryCodeName}
-          className="admin-dropdown--compact admin-phone-field__code-dropdown"
-          options={PHONE_COUNTRY_CODE_OPTIONS}
-          value={countryCode}
-          onChange={(event) => onCountryCodeChange(event.target.value)}
-          disabled={disabled}
-          aria-label="Country code"
-          hasError={hasError}
-        />
+        {fixedCountryCode ? (
+          <span className="admin-phone-field__code-fixed" aria-hidden>
+            {fixedCountryCode}
+          </span>
+        ) : (
+          <AdminDropdownSelect
+            name={countryCodeName}
+            className="admin-dropdown--compact admin-phone-field__code-dropdown"
+            options={PHONE_COUNTRY_CODE_OPTIONS}
+            value={countryCode}
+            onChange={(event) => onCountryCodeChange(event.target.value)}
+            disabled={disabled}
+            aria-label="Country code"
+            hasError={hasError}
+          />
+        )}
         <input
           ref={ref}
           name={nationalNumberName}
@@ -99,6 +108,7 @@ type AdminPhoneFormFieldProps<T extends FieldValues> = {
   required?: boolean;
   className?: string;
   disabled?: boolean;
+  fixedCountryCode?: string;
 };
 
 function phoneFieldError<T extends FieldValues>(
@@ -124,6 +134,7 @@ export function AdminPhoneFormField<T extends FieldValues>({
   required,
   className,
   disabled,
+  fixedCountryCode,
 }: AdminPhoneFormFieldProps<T>) {
   const countryCode = useWatch({ control, name: countryCodeName });
   const nationalNumber = useWatch({ control, name: nationalNumberName });
@@ -132,8 +143,11 @@ export function AdminPhoneFormField<T extends FieldValues>({
   return (
     <FormField className={className} label={label} error={fieldError} required={required}>
       <AdminPhoneInput
-        countryCode={(countryCode as string) ?? DEFAULT_PHONE_COUNTRY_CODE}
+        countryCode={
+          fixedCountryCode ?? ((countryCode as string) || DEFAULT_PHONE_COUNTRY_CODE)
+        }
         nationalNumber={(nationalNumber as string) ?? ""}
+        fixedCountryCode={fixedCountryCode}
         onCountryCodeChange={(value) =>
           setValue(countryCodeName, value as never, { shouldValidate: true, shouldDirty: true })
         }

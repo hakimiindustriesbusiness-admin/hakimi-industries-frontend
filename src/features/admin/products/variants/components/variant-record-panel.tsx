@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
@@ -41,6 +40,9 @@ import {
   type ProductVariantEditFormValues,
 } from "@/features/admin/products/variants/schemas/product-variant.schema";
 import { productVariantsService } from "@/features/admin/products/variants/services/product-variants.service";
+import type { ProductVariant } from "@/features/admin/products/variants/types/product-variant.types";
+import { useSuggestedSortOrder } from "@/hooks/use-suggested-sort-order";
+import { ADMIN_SORT_ORDER_MIN_ZERO } from "@/lib/utils/admin-sort-order.utils";
 import type { VariantAttributeValue } from "@/features/admin/products/variants/types/product-variant.types";
 import {
   pruneHiddenAttributeValues,
@@ -64,8 +66,6 @@ interface VariantRecordPanelProps {
 }
 
 export function VariantRecordPanel({ mode, variantId, productId: productIdProp }: VariantRecordPanelProps) {
-  const searchParams = useSearchParams();
-  const resetToken = searchParams.get("reset");
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const isCreate = mode === "create";
@@ -115,6 +115,28 @@ export function VariantRecordPanel({ mode, variantId, productId: productIdProp }
   });
 
   const watchedProductId = isCreate ? createForm.watch("productId") : resolvedProductId;
+
+  const getVariantSortOrder = useCallback((row: ProductVariant) => row.sortOrder, []);
+
+  const {
+    suggestedSortOrder: suggestedVariantSortOrder,
+    isReady: isVariantSortOrderReady,
+  } = useSuggestedSortOrder({
+    enabled: isCreate && Boolean(watchedProductId),
+    listCacheKeyPrefix: ["product-variants"],
+    getSortOrder: getVariantSortOrder,
+    min: ADMIN_SORT_ORDER_MIN_ZERO,
+    filterRow: (row) => row.productId === watchedProductId,
+    remoteHighestRow: () =>
+      productVariantsService.list({
+        page: 1,
+        perPage: 1,
+        productId: watchedProductId!,
+        sort: "sortOrder",
+        order: "desc",
+      }),
+    remoteQueryKey: ["product-variants", watchedProductId, "sort-order-highest"],
+  });
 
   const specsQuery = useQuery({
     queryKey: ["product-variants", "specs", watchedProductId],
@@ -177,7 +199,21 @@ export function VariantRecordPanel({ mode, variantId, productId: productIdProp }
     });
     setAttributeValues({});
     setAttributeErrors({});
-  }, [isCreate, resetToken, createForm]);
+  }, [isCreate, createForm]);
+
+  useEffect(() => {
+    if (!isCreate || !watchedProductId || !isVariantSortOrderReady) return;
+    if (suggestedVariantSortOrder === undefined) return;
+    createForm.setValue("sortOrder", suggestedVariantSortOrder, {
+      shouldValidate: true,
+    });
+  }, [
+    isCreate,
+    watchedProductId,
+    isVariantSortOrderReady,
+    suggestedVariantSortOrder,
+    createForm,
+  ]);
 
   useEffect(() => {
     if (!variant || isCreate) return;

@@ -6,13 +6,8 @@ import { Spinner } from "@/components/ui/spinner";
 import {
   PROFILE_IMAGE_ACCEPT_ATTR,
   PROFILE_IMAGE_ACCEPTED_TYPES,
-  PROFILE_IMAGE_MAX_MB,
 } from "@/lib/constants/profile-image.constants";
-import {
-  MEDIA_MAX_MB,
-  MEDIA_MODULES,
-  type MediaModule,
-} from "@/lib/constants/media.constants";
+import { mediaUploadMaxSizeMb, type MediaModule } from "@/lib/constants/media.constants";
 import { replaceMediaUpload, mediaService } from "@/lib/services/media.service";
 import { ApiError } from "@/lib/api/api-error";
 import type { StoredMediaObject } from "@/types/media.types";
@@ -68,17 +63,6 @@ function formatMegabytes(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-function defaultMaxSizeMbForModule(module: MediaModule): number {
-  if (
-    module === MEDIA_MODULES.categories ||
-    module === MEDIA_MODULES.products ||
-    module === MEDIA_MODULES.logo
-  ) {
-    return MEDIA_MAX_MB;
-  }
-  return PROFILE_IMAGE_MAX_MB;
-}
-
 export function AdminMediaImageUpload({
   module,
   value = null,
@@ -95,7 +79,7 @@ export function AdminMediaImageUpload({
   maxSizeMb,
   previewSize = "default",
 }: AdminMediaImageUploadProps) {
-  const resolvedMaxSizeMb = maxSizeMb ?? defaultMaxSizeMbForModule(module);
+  const resolvedMaxSizeMb = maxSizeMb ?? mediaUploadMaxSizeMb(module);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);

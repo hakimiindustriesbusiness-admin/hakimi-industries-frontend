@@ -1,12 +1,14 @@
 import type { IconType } from "react-icons";
 import {
   HiOutlineArchiveBox,
+  HiOutlineBuildingOffice2,
   HiOutlineClipboardDocumentList,
   HiOutlineCube,
   HiOutlineCurrencyDollar,
   HiOutlineDocumentText,
   HiOutlineInbox,
   HiOutlineRectangleStack,
+  HiOutlineUserCircle,
   HiOutlineShieldCheck,
   HiOutlineShoppingBag,
   HiOutlineSquares2X2,
@@ -64,7 +66,7 @@ export const adminNavigation: AdminNavItem[] = [
   },
   {
     id: "products",
-    label: "Products",
+    label: "Master Management",
     icon: HiOutlineCube,
     children: [
       {
@@ -101,6 +103,28 @@ export const adminNavigation: AdminNavItem[] = [
     ],
   },
   {
+    id: "company-content",
+    label: "Company Content",
+    icon: HiOutlineClipboardDocumentList,
+    permission: "company-contents",
+    children: [
+      {
+        id: "terms-and-conditions",
+        label: "Terms & Conditions",
+        href: adminRoutes.termsAndConditions,
+        icon: HiOutlineDocumentText,
+        permission: "company-contents",
+      },
+      {
+        id: "privacy-policy",
+        label: "Privacy Policy",
+        href: adminRoutes.privacyPolicy,
+        icon: HiOutlineShieldCheck,
+        permission: "company-contents",
+      },
+    ],
+  },
+  {
     id: "sales-management",
     label: "Sales Management",
     icon: HiOutlineCurrencyDollar,
@@ -111,17 +135,45 @@ export const adminNavigation: AdminNavItem[] = [
         href: adminRoutes.salesProductPackaging,
         icon: HiOutlineArchiveBox,
       },
+    ],
+  },
+  {
+    id: "quotation-management",
+    label: "Quotation Management",
+    icon: HiOutlineDocumentText,
+    children: [
       {
         id: "enquiries",
         label: "Enquiries",
         href: adminRoutes.salesEnquiries,
         icon: HiOutlineInbox,
+        permission: "enquiries",
       },
       {
-        id: "quotations",
+        id: "quotations-listing",
         label: "Quotations",
         href: adminRoutes.salesQuotations,
         icon: HiOutlineDocumentText,
+        permission: "quotations",
+      },
+    ],
+  },
+  {
+    id: "business-contacts",
+    label: "Contact Management",
+    icon: HiOutlineBuildingOffice2,
+    children: [
+      {
+        id: "business-contact-categories",
+        label: "Business Categories",
+        href: adminRoutes.businessCategories,
+        icon: HiOutlineTag,
+      },
+      {
+        id: "business-contacts-list",
+        label: "All Business Contacts",
+        href: adminRoutes.businessContacts,
+        icon: HiOutlineUserCircle,
       },
     ],
   },

@@ -1,3 +1,5 @@
+import type { ProductGstType } from "@/lib/constants/product-catalog.constants";
+
 export type ProductStatus = "active" | "inactive";
 
 export interface ProductImage {
@@ -30,6 +32,10 @@ export interface AdminProduct {
   status: ProductStatus;
   sortOrder: number;
   isFeatured: boolean;
+  hsnCode?: string | null;
+  gstApplicable: boolean;
+  gstType: ProductGstType;
+  gstValue: number;
   seo: ProductSeo;
   createdAt: string;
   updatedAt: string;
@@ -62,6 +68,10 @@ export interface CreateProductPayload {
   status?: ProductStatus;
   sortOrder?: number;
   isFeatured?: boolean;
+  hsnCode?: string | null;
+  gstApplicable?: boolean;
+  gstType?: ProductGstType;
+  gstValue?: number;
   seo: ProductSeo;
 }
 
@@ -76,5 +86,9 @@ export interface UpdateProductPayload {
   status?: ProductStatus;
   sortOrder?: number;
   isFeatured?: boolean;
+  hsnCode?: string | null;
+  gstApplicable?: boolean;
+  gstType?: ProductGstType;
+  gstValue?: number;
   seo?: ProductSeo;
 }

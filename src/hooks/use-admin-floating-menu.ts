@@ -1,14 +1,20 @@
 "use client";
 
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
+import {
+  ADMIN_DROPDOWN_OPTION_ROW_PX,
+  ADMIN_DROPDOWN_SEARCH_HEADER_PX,
+  ADMIN_DROPDOWN_VISIBLE_ROWS,
+  adminDropdownMenuMaxHeightPx,
+} from "@/lib/constants/admin-dropdown-ui.constants";
 
 const MENU_GAP_PX = 6;
-const DEFAULT_MAX_HEIGHT_PX = 224;
 
 export function useAdminFloatingMenu(
   open: boolean,
   anchorRef: RefObject<HTMLElement | null>,
-  optionsLength: number
+  optionsLength: number,
+  searchable = false
 ) {
   const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
 
@@ -22,9 +28,24 @@ export function useAdminFloatingMenu(
       const rect = anchor.getBoundingClientRect();
       const spaceBelow = window.innerHeight - rect.bottom - MENU_GAP_PX;
       const spaceAbove = rect.top - MENU_GAP_PX;
-      const openUp = spaceBelow < 140 && spaceAbove > spaceBelow;
-      const available = openUp ? spaceAbove : spaceBelow;
-      const maxHeight = Math.max(120, Math.min(DEFAULT_MAX_HEIGHT_PX, available));
+      const searchExtra = searchable ? ADMIN_DROPDOWN_SEARCH_HEADER_PX : 0;
+      const preferredMaxHeight = adminDropdownMenuMaxHeightPx(optionsLength) + searchExtra;
+      const openUp = spaceBelow < preferredMaxHeight * 0.6 && spaceAbove > spaceBelow;
+      const available = Math.max(
+        ADMIN_DROPDOWN_OPTION_ROW_PX + 8 + searchExtra,
+        openUp ? spaceAbove : spaceBelow
+      );
+      const panelHeight = Math.min(preferredMaxHeight, available);
+      const needsScroll = optionsLength > ADMIN_DROPDOWN_VISIBLE_ROWS;
+
+      const sizeStyle: CSSProperties = {
+        display: "flex",
+        flexDirection: "column",
+        maxHeight: panelHeight,
+        overflowX: "hidden",
+        overflowY: "hidden",
+        ...(needsScroll ? { height: panelHeight } : { height: "auto" }),
+      };
 
       if (openUp) {
         setStyle({
@@ -32,9 +53,9 @@ export function useAdminFloatingMenu(
           left: rect.left,
           width: rect.width,
           bottom: window.innerHeight - rect.top + MENU_GAP_PX,
-          maxHeight,
-          zIndex: 10050,
+          zIndex: 11000,
           visibility: "visible",
+          ...sizeStyle,
         });
       } else {
         setStyle({
@@ -42,9 +63,9 @@ export function useAdminFloatingMenu(
           left: rect.left,
           width: rect.width,
           top: rect.bottom + MENU_GAP_PX,
-          maxHeight,
-          zIndex: 10050,
+          zIndex: 11000,
           visibility: "visible",
+          ...sizeStyle,
         });
       }
     };
@@ -56,7 +77,7 @@ export function useAdminFloatingMenu(
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [open, anchorRef, optionsLength]);
+  }, [open, anchorRef, optionsLength, searchable]);
 
   return open ? style : undefined;
 }

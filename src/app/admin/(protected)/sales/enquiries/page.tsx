@@ -1,7 +1,10 @@
-import { SalesPlaceholderDirectory } from "@/features/admin/sales/components/sales-placeholder-directory";
+import type { Metadata } from "next";
+import { EnquiriesDirectory } from "@/features/admin/sales/enquiries/components/enquiries-directory";
+
+export const metadata: Metadata = {
+  title: "Enquiries",
+};
 
 export default function SalesEnquiriesPage() {
-  return (
-    <SalesPlaceholderDirectory title="Enquiries" />
-  );
+  return <EnquiriesDirectory />;
 }

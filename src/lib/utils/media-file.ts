@@ -12,6 +12,18 @@ function extensionFromFile(file: File): string {
       return ".png";
     case "image/webp":
       return ".webp";
+    case "application/pdf":
+      return ".pdf";
+    case "application/msword":
+      return ".doc";
+    case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+      return ".docx";
+    case "application/vnd.ms-excel":
+      return ".xls";
+    case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+      return ".xlsx";
+    case "text/plain":
+      return ".txt";
     default:
       return ".jpg";
   }

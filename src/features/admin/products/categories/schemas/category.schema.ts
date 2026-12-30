@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { adminSortOrderSchemaMinOne } from "@/lib/constants/admin-sort-order.constants";
 import type { StoredMediaObject } from "@/types/media.types";
 
 const mongoIdRegex = /^[a-f\d]{24}$/i;
@@ -10,12 +11,6 @@ const categoryImageFormSchema = z
   })
   .nullable()
   .optional();
-
-const sortOrderSchema = z
-  .number()
-  .int("Sort order must be a whole number.")
-  .min(1, "Sort order must be at least 1.")
-  .max(9999, "Sort order cannot exceed 9999.");
 
 const categoryNameSchema = z
   .string()
@@ -33,7 +28,7 @@ const descriptionSchema = z
 export const createMainCategoryFormSchema = z.object({
   name: categoryNameSchema,
   description: descriptionSchema,
-  sortOrder: sortOrderSchema,
+  sortOrder: adminSortOrderSchemaMinOne,
   image: categoryImageFormSchema,
 });
 
@@ -44,14 +39,14 @@ export const createSubCategoryFormSchema = z.object({
     .min(1, "Parent category is required.")
     .regex(mongoIdRegex, "Select a valid parent category."),
   description: descriptionSchema,
-  sortOrder: sortOrderSchema,
+  sortOrder: adminSortOrderSchemaMinOne,
   image: categoryImageFormSchema,
 });
 
 export const editMainCategoryFormSchema = z.object({
   name: categoryNameSchema,
   description: descriptionSchema,
-  sortOrder: sortOrderSchema,
+  sortOrder: adminSortOrderSchemaMinOne,
   image: categoryImageFormSchema,
   isActive: z.boolean(),
 });
@@ -63,7 +58,7 @@ export const editSubCategoryFormSchema = z.object({
     .min(1, "Parent category is required.")
     .regex(mongoIdRegex, "Select a valid parent category."),
   description: descriptionSchema,
-  sortOrder: sortOrderSchema,
+  sortOrder: adminSortOrderSchemaMinOne,
   image: categoryImageFormSchema,
   isActive: z.boolean(),
 });

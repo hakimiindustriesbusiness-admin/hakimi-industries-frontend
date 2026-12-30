@@ -208,7 +208,7 @@ export function SpecificationsDirectory() {
       title="Product Specifications"
       create={{
         label: "Add specifications",
-        onClick: () => router.push(`${adminRoutes.productSpecificationNew}?reset=${Date.now()}`),
+        onClick: () => router.push(adminRoutes.productSpecificationNew),
       }}
       search={{
         placeholder: "Search by subcategory name",
