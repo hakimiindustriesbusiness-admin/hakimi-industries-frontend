@@ -11,11 +11,7 @@ import {
   websiteChromeMainNav,
 } from "@/config/website/website-chrome.config";
 import { cn } from "@/lib/utils/cn";
-
-function navIsActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+import { websiteNavIsActive } from "@/lib/utils/website-nav-is-active";
 
 const MOBILE_MENU_TRANSITION_MS = 560;
 
@@ -118,7 +114,7 @@ export function SiteMainNav() {
         <nav className="website-main-nav__desktop" aria-label="Primary">
           <ul className="website-main-nav__list">
             {websiteChromeMainNav.map((item) => {
-              const active = navIsActive(pathname, item.href);
+              const active = websiteNavIsActive(pathname, item.href);
               return (
                 <li key={item.href} className="website-main-nav__item">
                   <Link
@@ -206,7 +202,7 @@ export function SiteMainNav() {
             <nav aria-label="Mobile">
               <ul className="website-mobile-nav__list">
                 {websiteChromeMainNav.map((item, index) => {
-                  const active = navIsActive(pathname, item.href);
+                  const active = websiteNavIsActive(pathname, item.href);
                   return (
                     <li
                       key={item.href}

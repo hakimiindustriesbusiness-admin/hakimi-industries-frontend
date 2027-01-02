@@ -163,13 +163,29 @@ export function AdminSidebarNav({
   onNavigate,
   onRequestExpand,
 }: AdminSidebarNavProps) {
-  const [expandedGroupId, setExpandedGroupId] = useState<string | null>(() =>
-    getActiveNavGroupId(pathname)
-  );
+  const [mounted, setMounted] = useState(false);
+  const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     setExpandedGroupId(getActiveNavGroupId(pathname));
-  }, [pathname]);
+  }, [mounted, pathname]);
+
+  if (!mounted) {
+    return (
+      <nav
+        className="admin-sidebar-nav flex-1 overflow-y-auto overflow-x-hidden"
+        aria-busy="true"
+        aria-label="Loading navigation"
+      >
+        <div className="admin-sidebar-nav-list" />
+      </nav>
+    );
+  }
 
   return (
     <nav className="admin-sidebar-nav flex-1 overflow-y-auto overflow-x-hidden">

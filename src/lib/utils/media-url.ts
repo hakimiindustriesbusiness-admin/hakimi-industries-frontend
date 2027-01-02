@@ -1,4 +1,20 @@
 import type { UserProfileImage } from "@/features/admin/auth/types/auth.types";
+import { apiEndpoints } from "@/lib/api/api-endpoints";
+
+const WEBSITE_MEDIA_OBJECT_PREFIX = "media/website-media/";
+
+/** Private website-media objects — stream via API (same-origin /api/v1 proxy). */
+export function buildWebsiteMediaStreamPath(storageKey: string): string | null {
+  const key = storageKey.trim();
+  if (!key.startsWith(WEBSITE_MEDIA_OBJECT_PREFIX)) {
+    return null;
+  }
+  const fileName = key.slice(WEBSITE_MEDIA_OBJECT_PREFIX.length);
+  if (!fileName || fileName.includes("/") || fileName.includes("..")) {
+    return null;
+  }
+  return apiEndpoints.websiteMedia.streamFile(fileName);
+}
 
 function mediaPublicBaseUrl(): string | null {
   const base = process.env.NEXT_PUBLIC_S3_PUBLIC_BASE_URL?.trim();
@@ -39,6 +55,13 @@ export function resolveMediaDisplayUrl(media: { key: string; url?: string | null
     }
     if (!publicBase) {
       return rawUrl;
+    }
+  }
+
+  if (key) {
+    const streamPath = buildWebsiteMediaStreamPath(key);
+    if (streamPath) {
+      return streamPath;
     }
   }
 

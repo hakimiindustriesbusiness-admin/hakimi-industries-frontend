@@ -14,7 +14,7 @@ export function ModuleAccessProgress({
   className,
 }: ModuleAccessProgressProps) {
   const displayPercent = fullAccess ? 100 : Math.min(100, Math.max(0, percent));
-  const label = fullAccess ? "Full access" : "Partial access";
+  const label = fullAccess ? "Full Access" : "Partial access";
 
   return (
     <div

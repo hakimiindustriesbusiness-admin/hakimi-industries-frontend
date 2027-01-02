@@ -225,7 +225,6 @@ export function BusinessContactsDirectory() {
   return (
     <AdminResourceList
       title="All Business Contacts"
-      description="Manage business contacts and their categories for Hakimi Industries."
       create={
         canCreate
           ? {

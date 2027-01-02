@@ -24,6 +24,7 @@ import { collectKnownModulesFromRoles } from "@/features/admin/people-access/rol
 import { RoleForm } from "@/features/admin/people-access/roles-permissions/components/role-form";
 import { ModuleAccessProgress } from "@/features/admin/people-access/roles-permissions/components/module-access-progress";
 import { PermissionsPreview } from "@/features/admin/people-access/roles-permissions/components/permissions-preview";
+import { RoleFullAccessSummary } from "@/features/admin/people-access/roles-permissions/components/role-full-access-summary";
 import {
   isRoleFullAccess,
   matrixAccessPercent,
@@ -105,7 +106,11 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
     onSuccess: (response) => {
       void queryClient.invalidateQueries({ queryKey: ["roles"] });
       toastSuccess(mode === "create" ? "Role created." : "Role updated.");
-      goTo(adminRoutes.roleView(response.data._id));
+      goTo(
+        mode === "create"
+          ? adminRoutes.rolesPermissions
+          : adminRoutes.roleView(response.data._id)
+      );
     },
   });
 
@@ -179,18 +184,21 @@ export function RoleRecordPanel({ mode, roleId }: RoleRecordPanelProps) {
             />
           </AdminRecordFieldGrid>
 
-          {!role.isAllModuleAccessible && (
-            <div className="admin-role-view-permissions">
-              <AdminRecordViewSectionHeader title="Permissions by module" nested />
+          <div className="admin-role-view-permissions">
+            <AdminRecordViewSectionHeader title="Permissions by module" nested />
+            {role.isAllModuleAccessible ? (
+              <RoleFullAccessSummary />
+            ) : (
               <PermissionsPreview permissions={(role.permissions ?? []) as ModulePermissionEntry[]} />
-            </div>
-          )}
+            )}
+          </div>
         </AdminRecordPanel>
       )}
 
       {(mode === "create" || mode === "edit") && (mode === "create" || role) && (
         <AdminRecordPanel>
           <RoleForm
+            key={mode === "create" ? "create-role" : role?._id ?? "edit-role"}
             mode={mode === "create" ? "create" : "edit"}
             role={role}
             knownModules={knownModules}

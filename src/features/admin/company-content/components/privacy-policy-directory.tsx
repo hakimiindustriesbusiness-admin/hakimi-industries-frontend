@@ -218,7 +218,6 @@ export function PrivacyPolicyDirectory() {
   return (
     <AdminResourceList
       title="Privacy Policy"
-      description="Manage the privacy policy content published by Hakimi Industries."
       create={
         canCreate
           ? {

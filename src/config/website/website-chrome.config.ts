@@ -67,7 +67,8 @@ export const websiteChromeConfig = {
 
 export const websiteChromeMainNav: WebsiteChromeNavLink[] = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
   { label: "Products", href: "/products" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Blogs", href: "/blogs" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];

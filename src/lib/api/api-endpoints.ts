@@ -14,6 +14,7 @@ const businessContacts = `${API_PREFIX}/business-contacts`;
 const enquiries = `${API_PREFIX}/enquiries`;
 const quotations = `${API_PREFIX}/quotations`;
 const companyContents = `${API_PREFIX}/company-contents`;
+const websiteMedia = `${API_PREFIX}/website-media`;
 
 export const apiEndpoints = {
   health: `${API_PREFIX}/health`,
@@ -125,10 +126,28 @@ export const apiEndpoints = {
     list: companyContents,
     create: companyContents,
     privacyPolicy: `${companyContents}/privacy-policy`,
+    termsAndConditions: `${companyContents}/terms-and-conditions`,
     termsByModule: `${companyContents}/terms`,
     byId: (contentId: string) => `${companyContents}/${contentId}`,
     status: (contentId: string) => `${companyContents}/${contentId}/status`,
     default: (contentId: string) => `${companyContents}/${contentId}/default`,
+  },
+  websiteMedia: {
+    list: websiteMedia,
+    create: websiteMedia,
+    checkSlug: `${websiteMedia}/check-slug`,
+    upload: `${websiteMedia}/upload`,
+    uploadImage: `${websiteMedia}/upload`,
+    uploadVideo: `${websiteMedia}/upload`,
+    uploadThumbnail: `${websiteMedia}/upload`,
+    deleteMedia: `${websiteMedia}/media`,
+    streamFile: (fileName: string) =>
+      `${websiteMedia}/media/website-media/${encodeURIComponent(fileName)}`,
+    byId: (websiteMediaId: string) => `${websiteMedia}/${websiteMediaId}`,
+    update: (websiteMediaId: string) => `${websiteMedia}/${websiteMediaId}`,
+    status: (websiteMediaId: string) => `${websiteMedia}/${websiteMediaId}/status`,
+    restore: (websiteMediaId: string) => `${websiteMedia}/${websiteMediaId}/restore`,
+    publicBySlug: (slug: string) => `${API_PREFIX}/public/website-media/${slug}`,
   },
 } as const;
 

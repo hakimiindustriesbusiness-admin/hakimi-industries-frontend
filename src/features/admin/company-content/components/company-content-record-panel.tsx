@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -209,6 +210,7 @@ interface TermsTemplateFormProps {
 }
 
 function TermsTemplateForm({ content, cancelHref, canSetDefault }: TermsTemplateFormProps) {
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const config = VARIANTS.terms;
@@ -217,16 +219,24 @@ function TermsTemplateForm({ content, cancelHref, canSetDefault }: TermsTemplate
   const form = useForm<TermsTemplateFormValues>({
     ...adminFormValidation,
     resolver: zodResolver(termsTemplateFormSchema) as Resolver<TermsTemplateFormValues>,
-    defaultValues: toTermsFormValues(content),
+    defaultValues: isCreate ? createTermsFormDefaults() : toTermsFormValues(content),
   });
   const { fields, append, update, remove } = useFieldArray({
     control: form.control,
     name: "terms",
   });
+  const [termsDraftUi, setTermsDraftUi] = useState<CompanyContentEntriesDraftUi>({
+    composerOpen: false,
+  });
 
   useEffect(() => {
+    if (isCreate) {
+      form.reset(createTermsFormDefaults());
+      setTermsDraftUi({ composerOpen: false });
+      return;
+    }
     if (content) form.reset(toTermsFormValues(content));
-  }, [content, form]);
+  }, [isCreate, content, form, pathname]);
 
   const saveMutation = useMutation({
     mutationFn: async (values: TermsTemplateFormValues) => {
@@ -274,13 +284,13 @@ function TermsTemplateForm({ content, cancelHref, canSetDefault }: TermsTemplate
     }
     saveMutation.mutate(values);
   };
-  const [termsDraftUi, setTermsDraftUi] = useState<CompanyContentEntriesDraftUi>({
-    composerOpen: false,
-  });
+
+  const formInstanceKey = isCreate ? `terms-create-${pathname}` : `terms-edit-${content!._id}`;
 
   return (
     <FormProvider {...form}>
       <form
+        key={formInstanceKey}
         id={FORM_ID}
         onSubmit={form.handleSubmit(handleTermsSubmit)}
         className="admin-record-form"
@@ -342,6 +352,7 @@ function TermsTemplateForm({ content, cancelHref, canSetDefault }: TermsTemplate
           }
         >
           <CompanyContentEntriesEditor
+            key={`${formInstanceKey}-entries`}
             ref={termsEditorRef}
             mode="terms"
             fields={fields}
@@ -370,6 +381,7 @@ interface PrivacyPolicyFormProps {
 }
 
 function PrivacyPolicyForm({ content, cancelHref, canSetDefault }: PrivacyPolicyFormProps) {
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const config = VARIANTS.privacy;
@@ -378,16 +390,24 @@ function PrivacyPolicyForm({ content, cancelHref, canSetDefault }: PrivacyPolicy
   const form = useForm<PrivacyPolicyFormValues>({
     ...adminFormValidation,
     resolver: zodResolver(privacyPolicyFormSchema) as Resolver<PrivacyPolicyFormValues>,
-    defaultValues: toPrivacyFormValues(content),
+    defaultValues: isCreate ? createPrivacyFormDefaults() : toPrivacyFormValues(content),
   });
   const { fields, append, update, remove } = useFieldArray({
     control: form.control,
     name: "policies",
   });
+  const [policiesDraftUi, setPoliciesDraftUi] = useState<CompanyContentEntriesDraftUi>({
+    composerOpen: false,
+  });
 
   useEffect(() => {
+    if (isCreate) {
+      form.reset(createPrivacyFormDefaults());
+      setPoliciesDraftUi({ composerOpen: false });
+      return;
+    }
     if (content) form.reset(toPrivacyFormValues(content));
-  }, [content, form]);
+  }, [isCreate, content, form, pathname]);
 
   const saveMutation = useMutation({
     mutationFn: async (values: PrivacyPolicyFormValues) => {
@@ -425,9 +445,6 @@ function PrivacyPolicyForm({ content, cancelHref, canSetDefault }: PrivacyPolicy
 
   const isSaving = saveMutation.isPending;
   const policiesEditorRef = useRef<CompanyContentEntriesEditorRef>(null);
-  const [policiesDraftUi, setPoliciesDraftUi] = useState<CompanyContentEntriesDraftUi>({
-    composerOpen: false,
-  });
 
   const handlePrivacySubmit = (values: PrivacyPolicyFormValues) => {
     if (!values.policies.length) {
@@ -437,9 +454,14 @@ function PrivacyPolicyForm({ content, cancelHref, canSetDefault }: PrivacyPolicy
     saveMutation.mutate(values);
   };
 
+  const formInstanceKey = isCreate
+    ? `privacy-create-${pathname}`
+    : `privacy-edit-${content!._id}`;
+
   return (
     <FormProvider {...form}>
       <form
+        key={formInstanceKey}
         id={FORM_ID}
         onSubmit={form.handleSubmit(handlePrivacySubmit)}
         className="admin-record-form"
@@ -501,6 +523,7 @@ function PrivacyPolicyForm({ content, cancelHref, canSetDefault }: PrivacyPolicy
           }
         >
           <CompanyContentEntriesEditor
+            key={`${formInstanceKey}-entries`}
             ref={policiesEditorRef}
             mode="policies"
             fields={fields}

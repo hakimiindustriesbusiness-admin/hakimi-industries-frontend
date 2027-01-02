@@ -1384,6 +1384,15 @@
   background-size: var(--website-footer-underline-span) 2px;
 }
 
+[data-theme-scope="website"] .website-site-footer__nav-link--active .website-site-footer__nav-link-icon {
+  color: color-mix(in srgb, var(--website-footer-grey) 40%, var(--website-gold-bar));
+}
+
+[data-theme-scope="website"] .website-site-footer__nav-link--active .website-site-footer__nav-link-text {
+  color: var(--website-gold-bar);
+  background-size: var(--website-footer-underline-span) 2px;
+}
+
 [data-theme-scope="website"] .website-site-footer__contact {
   display: flex;
   flex-direction: column;
@@ -1494,6 +1503,16 @@
   color: var(--website-gold-bar);
 }
 
+[data-theme-scope="website"] .website-site-footer__legal-link--active,
+[data-theme-scope="website"] .website-site-footer__legal-link--active .website-site-footer__nav-link-text {
+  color: var(--website-gold-bar);
+}
+
+[data-theme-scope="website"] .website-site-footer__legal-link--active:hover .website-site-footer__nav-link-text,
+[data-theme-scope="website"] .website-site-footer__legal-link--active:focus-visible .website-site-footer__nav-link-text {
+  color: var(--website-gold-bar);
+}
+
 [data-theme-scope="website"] .website-page-intro {
   background: var(--website-background);
   border-bottom: 1px solid var(--website-border);
@@ -1503,6 +1522,58 @@
   max-width: 80rem;
   margin-inline: auto;
   padding: 2.5rem var(--website-chrome-gutter) 2rem;
+}
+
+[data-theme-scope="website"] .website-page-intro--legal {
+  border-bottom: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--website-navy) 4%, var(--website-background)) 0%,
+    var(--website-background) 75%
+  );
+}
+
+[data-theme-scope="website"] .website-page-intro--legal .website-page-intro__inner {
+  padding: 2.35rem 0 1.1rem;
+}
+
+[data-theme-scope="website"] .website-page-intro--legal .website-page-intro__title {
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2rem, 4.25vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  color: var(--website-navy);
+  background: linear-gradient(
+    102deg,
+    var(--website-navy-deep) 0%,
+    var(--website-navy) 45%,
+    color-mix(in srgb, var(--website-navy) 82%, #2a4570) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme-scope="website"] .website-page-intro--legal .website-page-intro__title::after {
+  content: "";
+  display: block;
+  width: 60%;
+  height: 4px;
+  margin-top: 0.95rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--website-gold-bar) 0%,
+    color-mix(in srgb, var(--website-gold-bar) 72%, #fff) 42%,
+    color-mix(in srgb, var(--website-gold-bar) 25%, transparent) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 2px 10px -4px rgb(201 152 60 / 0.45);
 }
 
 [data-theme-scope="website"] .website-page-intro__title {
@@ -1521,10 +1592,128 @@
   color: var(--website-muted);
 }
 
+[data-theme-scope="website"] .website-page-body {
+  background: var(--website-background);
+}
+
 [data-theme-scope="website"] .website-page-body__inner {
   max-width: 80rem;
   margin-inline: auto;
   padding: 1.5rem var(--website-chrome-gutter) 3rem;
+}
+
+[data-theme-scope="website"] .website-page-body__inner--legal {
+  padding-inline: 0;
+  padding-top: 0.15rem;
+  padding-bottom: 3.25rem;
+}
+
+[data-theme-scope="website"] .website-legal-document {
+  width: 100%;
+  max-width: none;
+}
+
+[data-theme-scope="website"] .website-legal-document__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-theme-scope="website"] .website-legal-document__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  column-gap: 0.8rem;
+  align-items: start;
+  padding: 0.85rem 0;
+}
+
+[data-theme-scope="website"] .website-legal-document__item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--website-gold-bar) 55%, transparent) 0%,
+    color-mix(in srgb, var(--website-border) 90%, transparent) 45%,
+    transparent 100%
+  );
+}
+
+[data-theme-scope="website"] .website-legal-document__item:last-child::after {
+  display: none;
+}
+
+[data-theme-scope="website"] .website-legal-document__marker {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.22rem;
+}
+
+[data-theme-scope="website"] .website-legal-document__marker-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+[data-theme-scope="website"] .website-legal-document__marker-ring {
+  fill: color-mix(in srgb, var(--website-gold-bar) 10%, transparent);
+  stroke: var(--website-gold-bar);
+  stroke-width: 1.35;
+}
+
+[data-theme-scope="website"] .website-legal-document__marker-check {
+  stroke: var(--website-gold-bar);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-theme-scope="website"] .website-legal-document__content {
+  min-width: 0;
+}
+
+[data-theme-scope="website"] .website-legal-document__body {
+  margin: 0;
+  font-size: 0.9875rem;
+  line-height: 1.68;
+  color: color-mix(in srgb, var(--website-navy) 88%, var(--website-muted));
+  overflow-wrap: anywhere;
+}
+
+[data-theme-scope="website"] .website-legal-document__point-title {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--website-navy);
+}
+
+[data-theme-scope="website"] .website-legal-document__point-text {
+  display: block;
+  white-space: pre-line;
+  color: color-mix(in srgb, var(--website-navy) 82%, var(--website-muted));
+}
+
+[data-theme-scope="website"] .website-legal-document__empty {
+  margin: 0;
+  padding: 1.5rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--website-muted);
+  text-align: center;
+  background: var(--website-surface);
+  border: 1px dashed color-mix(in srgb, var(--website-border) 70%, var(--website-gold-accent));
+  border-radius: var(--radius-md);
 }
 
 [data-theme-scope="website"] .website-product-links {

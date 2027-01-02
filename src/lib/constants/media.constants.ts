@@ -31,6 +31,7 @@ export const MEDIA_MODULES = {
   products: "products",
   productPackaging: "product-packaging",
   enquiries: "enquiries",
+  websiteMedia: "website-media",
 } as const;
 
 export type MediaModule = (typeof MEDIA_MODULES)[keyof typeof MEDIA_MODULES];
@@ -44,6 +45,8 @@ const STANDARD_MEDIA_UPLOAD_MODULE_IDS: ReadonlySet<string> = new Set([
   "product-packaging",
   MEDIA_MODULES.enquiries,
   "enquiries",
+  MEDIA_MODULES.websiteMedia,
+  "website-media",
 ]);
 
 export function mediaUploadMaxSizeMb(module: MediaModule): number {

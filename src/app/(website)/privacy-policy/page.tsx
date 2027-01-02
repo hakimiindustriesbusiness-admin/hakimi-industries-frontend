@@ -1,10 +1,5 @@
-import { WebsitePageIntro } from "@/components/website/website-page-intro";
+import { WebsiteLegalPage } from "@/features/website/legal";
 
 export default function PrivacyPolicyPage() {
-  return (
-    <WebsitePageIntro
-      title="Privacy Policy"
-      lead="How Hakimi Industries handles information shared through our website and business enquiries."
-    />
-  );
+  return <WebsiteLegalPage variant="privacy" />;
 }

@@ -27,7 +27,7 @@ export const brandConfig = {
     },
   },
   favicon: "/favicon.ico",
-  copyrightYear: 2026,
+  copyrightYear: 2027,
   productCategories: [
     {
       title: "Screws",

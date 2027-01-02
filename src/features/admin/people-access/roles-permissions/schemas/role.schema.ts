@@ -60,6 +60,18 @@ export const createRoleFormSchema = roleFormBaseSchema.superRefine(refineRolePer
 
 export type CreateRoleFormValues = z.infer<typeof createRoleFormSchema>;
 
+export function createRoleFormDefaults(): CreateRoleFormValues {
+  return {
+    name: "",
+    slug: "",
+    description: "",
+    isAllModuleAccessible: false,
+    isActive: true,
+    isDefault: false,
+    permissions: [],
+  };
+}
+
 export const updateRoleFormSchema = roleFormBaseSchema.partial({
   name: true,
   slug: true,

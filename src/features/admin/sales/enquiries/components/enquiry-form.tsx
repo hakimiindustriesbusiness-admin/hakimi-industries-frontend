@@ -5,6 +5,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { HiOutlineUserPlus, HiOutlineUsers } from "react-icons/hi2";
+import { AdminSegmentedPillTabs } from "@/components/shared/admin-segmented-pill-tabs";
 import { AdminSelect } from "@/components/shared/admin-select";
 import { AdminPhoneFormField } from "@/components/shared/admin-phone-field";
 import { AdminRecordFormGrid } from "@/components/shared/admin-record-page";
@@ -45,6 +46,11 @@ interface EnquiryFormProps {
   isSaving?: boolean;
 }
 
+const CLIENT_MODE_OPTIONS = [
+  { value: "existing" as const, label: "Existing", icon: HiOutlineUsers },
+  { value: "new" as const, label: "New", icon: HiOutlineUserPlus },
+] as const;
+
 function ClientModeToggle({
   value,
   disabled,
@@ -55,48 +61,13 @@ function ClientModeToggle({
   onChange: (mode: "existing" | "new") => void;
 }) {
   return (
-    <div
-      className="admin-enquiry-client-mode-segmented"
-      role="tablist"
-      aria-label="Client mode"
-    >
-      <span
-        className={`admin-enquiry-client-mode-segmented__thumb${
-          value === "new" ? " admin-enquiry-client-mode-segmented__thumb--new" : ""
-        }`}
-        aria-hidden
-      />
-      <button
-        type="button"
-        role="tab"
-        aria-selected={value === "existing"}
-        className={`admin-enquiry-client-mode-segmented__btn${
-          value === "existing" ? " admin-enquiry-client-mode-segmented__btn--active" : ""
-        }`}
-        disabled={disabled}
-        onClick={() => onChange("existing")}
-      >
-        <span className="admin-enquiry-client-mode-segmented__inner">
-          <HiOutlineUsers className="admin-enquiry-client-mode-segmented__icon" aria-hidden />
-          <span className="admin-enquiry-client-mode-segmented__label">Existing</span>
-        </span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={value === "new"}
-        className={`admin-enquiry-client-mode-segmented__btn${
-          value === "new" ? " admin-enquiry-client-mode-segmented__btn--active" : ""
-        }`}
-        disabled={disabled}
-        onClick={() => onChange("new")}
-      >
-        <span className="admin-enquiry-client-mode-segmented__inner">
-          <HiOutlineUserPlus className="admin-enquiry-client-mode-segmented__icon" aria-hidden />
-          <span className="admin-enquiry-client-mode-segmented__label">New</span>
-        </span>
-      </button>
-    </div>
+    <AdminSegmentedPillTabs
+      ariaLabel="Client mode"
+      value={value}
+      options={CLIENT_MODE_OPTIONS}
+      onChange={onChange}
+      disabled={disabled}
+    />
   );
 }
 

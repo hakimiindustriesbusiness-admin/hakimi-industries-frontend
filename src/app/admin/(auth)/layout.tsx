@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/providers/theme-provider";
 
+export const instant = false;
+
 export default function AdminAuthLayout({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider scope="admin">

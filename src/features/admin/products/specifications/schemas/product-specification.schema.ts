@@ -116,3 +116,12 @@ export function emptySpecificationAttribute(sortOrder: number): SpecificationAtt
     options: [],
   };
 }
+
+export function createProductSpecificationFormDefaults(): ProductSpecificationFormValues {
+  return {
+    categoryId: "",
+    subcategoryId: "",
+    status: "active",
+    attributes: [emptySpecificationAttribute(1)],
+  };
+}

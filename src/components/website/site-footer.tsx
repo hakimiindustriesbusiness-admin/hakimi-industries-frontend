@@ -10,17 +10,17 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import {
+  HiOutlineChatBubbleLeftRight,
   HiOutlineEnvelope,
-  HiOutlineHome,
-  HiOutlineInformationCircle,
   HiOutlineMapPin,
   HiOutlinePhone,
   HiOutlineShoppingBag,
-  HiOutlineChatBubbleLeftRight,
   HiOutlineShare,
   HiOutlineSquares2X2,
 } from "react-icons/hi2";
 import { FooterBackToTopButton } from "@/components/website/footer-back-to-top-button";
+import { FooterLegalNav } from "@/components/website/footer-legal-nav";
+import { FooterNavLink, type FooterNavIconId } from "@/components/website/footer-nav-link";
 import { brandConfig } from "@/config/appearance/brand.config";
 import {
   websiteChromeConfig,
@@ -32,13 +32,6 @@ import {
   websiteProductCategoryHref,
   websiteSiteConfig,
 } from "@/config/website/site.config";
-
-const quickLinkIcons: Record<string, IconType> = {
-  "/": HiOutlineHome,
-  "/about": HiOutlineInformationCircle,
-  "/products": HiOutlineShoppingBag,
-  "/contact": HiOutlineChatBubbleLeftRight,
-};
 
 function FooterSectionHeading({
   id,
@@ -114,27 +107,10 @@ function FooterMobileSocialMenu({
   );
 }
 
-function FooterNavLink({
-  href,
-  children,
-  icon: Icon,
-}: {
-  href: string;
-  children: ReactNode;
-  icon: IconType;
-}) {
-  return (
-    <Link href={href} className="website-site-footer__nav-link">
-      <Icon className="website-site-footer__nav-link-icon" aria-hidden />
-      <span className="website-site-footer__nav-link-text">{children}</span>
-    </Link>
-  );
-}
-
 export function SiteFooter() {
   const footerLogo = brandConfig.adminSidebarLogo.expanded;
   const { phoneDisplay, phoneTel, social } = websiteSiteConfig;
-  const { businessEmail, businessLocation, legal, brandTagline, brandIntro } = websiteFooterConfig;
+  const { businessEmail, businessLocation, brandTagline, brandIntro } = websiteFooterConfig;
   const { whatsapp } = websiteChromeConfig;
   const whatsappHref = `https://wa.me/${whatsapp.waId}`;
 
@@ -204,7 +180,7 @@ export function SiteFooter() {
             <ul className="website-site-footer__links">
               {websiteChromeMainNav.map((item) => (
                 <li key={item.href}>
-                  <FooterNavLink href={item.href} icon={quickLinkIcons[item.href]}>
+                  <FooterNavLink href={item.href} iconId={item.href as FooterNavIconId}>
                     {item.label}
                   </FooterNavLink>
                 </li>
@@ -222,7 +198,10 @@ export function SiteFooter() {
             <ul className="website-site-footer__links">
               {websiteProductCatalog.map((category) => (
                 <li key={category.slug}>
-                  <FooterNavLink href={websiteProductCategoryHref(category.slug)} icon={category.icon}>
+                  <FooterNavLink
+                    href={websiteProductCategoryHref(category.slug)}
+                    iconId={category.slug as FooterNavIconId}
+                  >
                     {category.label}
                   </FooterNavLink>
                 </li>
@@ -315,14 +294,7 @@ export function SiteFooter() {
           <p className="website-site-footer__legal-copy">
             © {brandConfig.copyrightYear} {brandConfig.companyName}. All Rights Reserved.
           </p>
-          <nav className="website-site-footer__legal-nav" aria-label="Legal">
-            <Link href={legal.privacyHref} className="website-site-footer__legal-link">
-              <span className="website-site-footer__nav-link-text">Privacy Policy</span>
-            </Link>
-            <Link href={legal.termsHref} className="website-site-footer__legal-link">
-              <span className="website-site-footer__nav-link-text">Terms &amp; Conditions</span>
-            </Link>
-          </nav>
+          <FooterLegalNav />
         </div>
       </div>
     </footer>

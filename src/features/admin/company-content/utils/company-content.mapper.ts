@@ -6,6 +6,8 @@ import type {
   OperationalPrivacySnapshot,
   OperationalTermsSnapshot,
   PublicPrivacyPolicy,
+  PublicTermsAndConditions,
+  WebsitePublicLegalDocument,
   TermsTemplateOption,
   UpdateCompanyContentPayload,
 } from "@/features/admin/company-content/types/company-content.types";
@@ -166,6 +168,46 @@ export function normalizePublicPrivacyPolicy(record: unknown): PublicPrivacyPoli
     title: typeof raw.title === "string" ? raw.title : "",
     description: stringOrNull(raw.description),
     policies,
+  };
+}
+
+export function normalizePublicTermsAndConditions(record: unknown): PublicTermsAndConditions {
+  const raw = record as Record<string, unknown>;
+  const terms = Array.isArray(raw.terms)
+    ? raw.terms
+        .map((row) => {
+          if (!row || typeof row !== "object") return null;
+          const item = row as Record<string, unknown>;
+          const text = termTextFromRaw(item);
+          if (!text) return null;
+          return { line: text };
+        })
+        .filter((row): row is PublicTermsAndConditions["terms"][number] => row != null)
+    : [];
+  return {
+    title: typeof raw.title === "string" ? raw.title : "",
+    description: stringOrNull(raw.description),
+    terms,
+  };
+}
+
+export function toWebsiteLegalDocumentFromPrivacy(
+  policy: PublicPrivacyPolicy
+): WebsitePublicLegalDocument {
+  return {
+    title: policy.title,
+    description: policy.description,
+    entries: policy.policies,
+  };
+}
+
+export function toWebsiteLegalDocumentFromTerms(
+  terms: PublicTermsAndConditions
+): WebsitePublicLegalDocument {
+  return {
+    title: terms.title,
+    description: terms.description,
+    entries: terms.terms,
   };
 }
 

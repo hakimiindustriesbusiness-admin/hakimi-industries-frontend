@@ -78,4 +78,10 @@ export const adminRoutes = {
   privacyPolicyView: (contentId: string) => `/admin/company-content/privacy-policy/${contentId}`,
   privacyPolicyEdit: (contentId: string) =>
     `/admin/company-content/privacy-policy/${contentId}?mode=edit`,
+  websiteMedia: "/admin/media-management/website-media",
+  websiteMediaNew: "/admin/media-management/website-media/new",
+  websiteMediaView: (websiteMediaId: string) =>
+    `/admin/media-management/website-media/${websiteMediaId}`,
+  websiteMediaEdit: (websiteMediaId: string) =>
+    `/admin/media-management/website-media/${websiteMediaId}?mode=edit`,
 } as const;

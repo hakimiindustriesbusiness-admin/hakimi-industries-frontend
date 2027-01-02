@@ -5,12 +5,14 @@ import type {
   CreateCompanyContentPayload,
   ListCompanyContentsQuery,
   PublicPrivacyPolicy,
+  PublicTermsAndConditions,
   TermsTemplateOption,
   UpdateCompanyContentPayload,
 } from "@/features/admin/company-content/types/company-content.types";
 import {
   normalizeCompanyContent,
   normalizePublicPrivacyPolicy,
+  normalizePublicTermsAndConditions,
   normalizeTermsTemplateOption,
   toApiCreateCompanyContentBody,
   toApiUpdateCompanyContentBody,
@@ -112,5 +114,12 @@ export const companyContentsService = {
       apiEndpoints.companyContents.privacyPolicy
     );
     return { ...data, data: normalizePublicPrivacyPolicy(data.data) };
+  },
+
+  async getPublicTermsAndConditions() {
+    const { data } = await apiClient.get<ApiSuccessResponse<PublicTermsAndConditions>>(
+      apiEndpoints.companyContents.termsAndConditions
+    );
+    return { ...data, data: normalizePublicTermsAndConditions(data.data) };
   },
 };

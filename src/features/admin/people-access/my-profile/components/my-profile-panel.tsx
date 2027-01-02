@@ -18,6 +18,7 @@ import { AdminListPage } from "@/components/shared/admin-list-page";
 import { AdminProfilePhoto } from "@/components/shared/admin-profile-photo";
 import { AdminRecordFormGrid } from "@/components/shared/admin-record-page";
 import { PermissionsPreview } from "@/features/admin/people-access/roles-permissions/components/permissions-preview";
+import { RoleFullAccessSummary } from "@/features/admin/people-access/roles-permissions/components/role-full-access-summary";
 import type { ModulePermissionEntry } from "@/features/admin/people-access/roles-permissions/types/role.types";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -287,7 +288,7 @@ export function MyProfilePanel() {
             <ErrorState message="Unable to load role permissions." title="Permissions unavailable" />
           )}
           {role?.isAllModuleAccessible ? (
-            <p className="admin-profile-permissions-all">Full access to all modules.</p>
+            <RoleFullAccessSummary description="You can use every area of the admin panel." />
           ) : null}
           {role && !role.isAllModuleAccessible && permissions.length > 0 ? (
             <div className="admin-profile-permissions-table">

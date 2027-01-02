@@ -22,7 +22,6 @@ export const SPECIFICATION_UI = {
   requiredFields: "Required fields",
   viewSectionTitle: "Specification fields",
   previewTitle: "Preview",
-  previewSubtitle: "How these fields will appear when collecting product data.",
   noActiveFields: "No active fields configured.",
   fieldDefinitionsTitle: "Field definitions",
   validation: {

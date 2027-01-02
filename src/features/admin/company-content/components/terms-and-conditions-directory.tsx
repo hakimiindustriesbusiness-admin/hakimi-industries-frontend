@@ -218,7 +218,6 @@ export function TermsAndConditionsDirectory() {
   return (
     <AdminResourceList
       title="Terms & Conditions"
-      description="Manage terms used on quotations, orders, and invoices."
       create={
         canCreate
           ? {

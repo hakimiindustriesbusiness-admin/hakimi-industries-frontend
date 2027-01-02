@@ -57,6 +57,19 @@ export interface PublicPrivacyPolicy {
   policies: { line: string }[];
 }
 
+export interface PublicTermsAndConditions {
+  title: string;
+  description: string | null;
+  terms: { line: string }[];
+}
+
+/** Normalized legal copy for public website pages. */
+export interface WebsitePublicLegalDocument {
+  title: string;
+  description: string | null;
+  entries: { line: string }[];
+}
+
 export interface OperationalTermsSnapshot {
   templateId: string | null;
   templateName: string | null;

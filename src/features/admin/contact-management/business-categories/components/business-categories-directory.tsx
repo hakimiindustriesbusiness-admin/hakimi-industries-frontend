@@ -182,7 +182,6 @@ export function BusinessCategoriesDirectory() {
   return (
     <AdminResourceList
       title="Business Categories"
-      description="Manage classifications of businesses associated with Hakimi Industries."
       create={
         canCreate
           ? {

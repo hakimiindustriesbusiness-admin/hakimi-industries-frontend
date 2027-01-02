@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { HiOutlineShieldExclamation } from "react-icons/hi2";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,6 +36,7 @@ import { DEFAULT_PHONE_COUNTRY_CODE } from "@/lib/constants/phone-country-codes.
 import { formatPhoneDisplay, parseStoredPhone } from "@/lib/utils/phone";
 import {
   adminEditUserFormSchema,
+  createUserFormDefaults,
   createUserFormSchema,
   phoneNumberPayloadFromForm,
   type AdminEditUserFormValues,
@@ -74,6 +76,7 @@ interface UserRecordPanelProps {
 }
 
 export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const currentUser = useAuthStore((s) => s.user);
@@ -113,15 +116,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
   const createForm = useForm<CreateUserFormValues>({
     ...adminFormValidation,
     resolver: zodResolver(createUserFormSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phoneCountryCode: DEFAULT_PHONE_COUNTRY_CODE,
-      phoneNumber: "",
-      roleId: "",
-      profileImage: null,
-    },
+    defaultValues: createUserFormDefaults(),
   });
 
   const editForm = useForm<AdminEditUserFormValues>({
@@ -140,6 +135,10 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
   });
 
   useEffect(() => {
+    if (isCreate) {
+      createForm.reset(createUserFormDefaults());
+      return;
+    }
     if (mode === "edit" && user) {
       const phone = parseStoredPhone(user.phoneNumber);
       editForm.reset({
@@ -153,7 +152,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
         isActive: user.isActive ?? true,
       });
     }
-  }, [mode, user, editForm]);
+  }, [isCreate, mode, user, createForm, editForm, pathname]);
 
   const createProfileImage = useWatch({ control: createForm.control, name: "profileImage" });
   const editProfileImage = useWatch({ control: editForm.control, name: "profileImage" });
@@ -190,10 +189,10 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
         profileImage: values.profileImage,
       });
     },
-    onSuccess: (response) => {
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
       toastSuccess("User created.");
-      goTo(adminRoutes.userView(response.data._id));
+      goTo(adminRoutes.users);
     },
   });
 
@@ -343,6 +342,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
       {mode === "create" && (
         <AdminRecordPanel>
           <form
+            key={`create-user-${pathname}`}
             id="create-user-form"
             className="admin-record-form"
             noValidate
@@ -396,7 +396,7 @@ export function UserRecordPanel({ mode, userId }: UserRecordPanelProps) {
                 required
               >
                 <AdminMediaImageUpload
-                  key="create-user-photo"
+                  key={`create-user-photo-${pathname}`}
                   module={MEDIA_MODULES.users}
                   value={createProfileImage}
                   previewSize="large"

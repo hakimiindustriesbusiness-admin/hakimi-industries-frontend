@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ import {
 } from "@/features/admin/products/specifications/components/specification-attributes-editor";
 import { SpecificationViewContent } from "@/features/admin/products/specifications/components/specification-view-content";
 import {
-  emptySpecificationAttribute,
+  createProductSpecificationFormDefaults,
   productSpecificationFormSchema,
   type ProductSpecificationFormValues,
 } from "@/features/admin/products/specifications/schemas/product-specification.schema";
@@ -58,6 +59,7 @@ interface SpecificationRecordPanelProps {
 }
 
 export function SpecificationRecordPanel({ mode, specificationId }: SpecificationRecordPanelProps) {
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const { goTo } = useAdminRecordAfterSave();
   const isCreate = mode === "create";
@@ -104,12 +106,7 @@ export function SpecificationRecordPanel({ mode, specificationId }: Specificatio
   const form = useForm<ProductSpecificationFormValues>({
     ...adminFormValidation,
     resolver: zodResolver(productSpecificationFormSchema),
-    defaultValues: {
-      categoryId: "",
-      subcategoryId: "",
-      status: "active",
-      attributes: [emptySpecificationAttribute(1)],
-    },
+    defaultValues: createProductSpecificationFormDefaults(),
   });
 
   const categoryId = useWatch({ control: form.control, name: "categoryId" });
@@ -157,17 +154,11 @@ export function SpecificationRecordPanel({ mode, specificationId }: Specificatio
     existingForSubcategoryQuery.data?.data?.status === "active";
 
   useEffect(() => {
-    if (!isCreate) return;
-    form.reset({
-      categoryId: "",
-      subcategoryId: "",
-      status: "active",
-      attributes: [emptySpecificationAttribute(1)],
-    });
-  }, [isCreate, form]);
-
-  useEffect(() => {
-    if (!specification || isCreate) return;
+    if (isCreate) {
+      form.reset(createProductSpecificationFormDefaults());
+      return;
+    }
+    if (!specification) return;
     form.reset({
       categoryId: specification.categoryId,
       subcategoryId: specification.subcategoryId,
@@ -179,7 +170,7 @@ export function SpecificationRecordPanel({ mode, specificationId }: Specificatio
         options: attribute.options ?? [],
       })),
     });
-  }, [specification, isCreate, form]);
+  }, [isCreate, specification, form, pathname]);
 
   useEffect(() => {
     if (isView || isEdit) return;
@@ -284,6 +275,7 @@ export function SpecificationRecordPanel({ mode, specificationId }: Specificatio
       {(isCreate || isEdit) && (isCreate || specification) && (
         <AdminRecordPanel>
           <form
+            key={isCreate ? `create-spec-${pathname}` : `edit-spec-${specificationId}`}
             id={formId}
             className="admin-record-form"
             noValidate
@@ -397,7 +389,6 @@ export function SpecificationRecordPanel({ mode, specificationId }: Specificatio
 
               <ProductFormSection
                 title={SPECIFICATION_UI.previewTitle}
-                description={SPECIFICATION_UI.previewSubtitle}
                 className="admin-spec-preview-form-section"
               >
                 <SpecificationFieldsDisplay

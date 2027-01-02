@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_PHONE_COUNTRY_CODE } from "@/lib/constants/phone-country-codes.constants";
 import { combinePhone } from "@/lib/utils/phone";
 
 const createRoleIdSchema = z
@@ -81,6 +82,18 @@ export const createUserFormSchema = z
   .superRefine(phoneFieldsRefine);
 
 export type CreateUserFormValues = z.input<typeof createUserFormSchema>;
+
+export function createUserFormDefaults(): CreateUserFormValues {
+  return {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phoneCountryCode: DEFAULT_PHONE_COUNTRY_CODE,
+    phoneNumber: "",
+    roleId: "",
+    profileImage: null,
+  };
+}
 
 export const updateUserFormSchema = z
   .object({

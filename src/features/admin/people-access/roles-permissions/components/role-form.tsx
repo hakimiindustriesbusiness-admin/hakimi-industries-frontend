@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  createRoleFormDefaults,
   createRoleFormSchema,
   type CreateRoleFormValues,
 } from "@/features/admin/people-access/roles-permissions/schemas/role.schema";
@@ -35,6 +37,7 @@ export function RoleForm({
   formId,
   footer,
 }: RoleFormProps) {
+  const pathname = usePathname();
   const legacyModuleIds = useMemo(() => {
     const ids = new Set<string>();
     for (const id of knownModules) {
@@ -48,19 +51,15 @@ export function RoleForm({
 
   const form = useForm<CreateRoleFormValues>({
     resolver: zodResolver(createRoleFormSchema),
-    defaultValues: {
-      name: "",
-      slug: "",
-      description: "",
-      isAllModuleAccessible: false,
-      isActive: true,
-      isDefault: false,
-      permissions: [],
-    },
+    defaultValues: createRoleFormDefaults(),
   });
 
   useEffect(() => {
-    if (mode === "edit" && role) {
+    if (mode === "create") {
+      form.reset(createRoleFormDefaults());
+      return;
+    }
+    if (role) {
       form.reset({
         name: role.name,
         slug: role.slug,
@@ -71,7 +70,7 @@ export function RoleForm({
         permissions: role.permissions ?? [],
       });
     }
-  }, [mode, role, form, knownModules]);
+  }, [mode, role, form, pathname]);
 
   const permissions = useWatch({ control: form.control, name: "permissions" }) ?? [];
   const isAllModuleAccessible = useWatch({ control: form.control, name: "isAllModuleAccessible" }) ?? false;
